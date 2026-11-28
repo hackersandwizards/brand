@@ -168,6 +168,9 @@
       "check:integration",
       "check:catalog",
       "check:tokens"
+    ],
+    "deploy": [
+      "main"
     ]
   }
 }
