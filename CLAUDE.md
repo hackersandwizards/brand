@@ -96,7 +96,10 @@ data or secret.
 - `bun run check`: scaffolding's runner (`scaffolding check`): format, ESLint, Oxlint, styles,
   typecheck, structure, coupling, import cycles, shell, markdown, spaces, confidential, licenses, the fast tests, the catalog build and the item
   check (`admin`) side by side, then `check:integration`, `check:catalog` (the built portal and
-  stories, `brand-elements` and AA text contrast over every story) and `check:tokens` (the freshness of `generated/`). Under load
+  stories, `brand-elements` and AA text contrast over every story) and `check:tokens` (the freshness of `generated/`).
+  `scaffolding.browser` names `check:integration` and `check:catalog`, the steps that start a
+  browser, which `bun run check --no-browser` and a push raising only the scaffolding or admin pin
+  leave out. Under load
   the full gate can exceed 600 s. The stock hooks and the changed gate they use are documented in
   `.githooks/README.md`.
   `bun install` points `core.hooksPath` at `.githooks/`.
