@@ -11,7 +11,7 @@ registry. The rollout is staged: this core first, component packages from talks 
 moving into the core only once two surfaces share them. `"private": true` stays: nothing is ever
 published to a registry. A release is a lightweight tag `v<version>` matching `package.json`
 (`git tag v<version>`, never `-a`), so a consumer's `bun.lock` records the commit rather than a tag
-object. Nothing here writes into another repo: no sync, no copy script.
+object. After the tag, run `bun run raise-all`: it raises every consumer checkout on the machine, and an agent opens only a consumer it reports red. A change of devDependencies alone ships nothing and is no release. Nothing here writes into another repo: no sync, no copy script.
 
 **Anyone can read this whole repo, its history included.** Nothing goes in that may not be
 public: no price, rate, discount, margin, offer, invoice, client term, client document, personal
@@ -142,7 +142,7 @@ data or secret.
   `exports` target names, imported or, from Python, HTML or a skill, read at its path in
   `node_modules/@hackersandwizards/brand/`. Every other path is internal and may move. Renaming a
   command, changing its arguments or moving an exported file breaks consumers: the release commit
-  names it and every consumer follows in the same pass.
+  names it.
 - The two engines are their own packages, and their components never enter this one: slides in
   `@hackersandwizards/slides`, the document base, the document components and the PDF renderer in
   `@hackersandwizards/documents`. Their values do, every one of them:

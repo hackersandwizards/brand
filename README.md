@@ -92,8 +92,8 @@ family of brand files in use under `applications/`, the press kit, and a link to
 design-system page. The element stories are at `/brand/catalog/`. `dist/index.html` also opens
 from disk.
 
-A release is a tag `v<version>` that matches `version` in `package.json`; consumers then raise the
-tag in their dependency line. Every brand file changes here; the rest of the rules, for people and agents:
+A release is a tag `v<version>` that matches `version` in `package.json`; `bun run raise-all`
+then raises every consumer checkout on the machine. Every brand file changes here; the rest of the rules, for people and agents:
 [CLAUDE.md](CLAUDE.md).
 
 Maintainer: Benedikt Stemmildt. The repo is public, its history included, so nothing goes in
