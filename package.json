@@ -131,7 +131,7 @@
     "prettier": "3.10.1",
     "satteri": "0.11.7",
     "sharp": "0.35.6",
-    "stylelint": "18.1.0",
+    "stylelint": "18.2.0",
     "svgo": "4.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
@@ -139,7 +139,7 @@
   },
   "prettier": "@hackersandwizards/scaffolding/prettier",
   "dependencies": {
-    "puppeteer-core": "25.19.0"
+    "puppeteer-core": "26.0.0"
   },
   "admin": {
     "label": "Brand",
