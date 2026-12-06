@@ -180,11 +180,9 @@ test("reports count mismatches while exempting named partner marks", () => {
   ]);
 });
 
-test("reports missing reason, stale count and misplaced partner on one entry in order", () => {
+test("requires a reason even when named third-party material has no findings", () => {
   expect(entryViolations("a.css", { reason: "", partner: "Owner" }, zero)).toEqual([
     'brand-colours.json: a.css has an undocumented exception. Set its "reason" to explain why the exception is needed.',
-    "brand-colours.json: a.css has no off-token findings, so its allowance could hide new ones. Run bun run brand-colours --tighten to drop the entry.",
-    'brand-colours.json: a.css: "partner" can only exempt a named third-party SVG mark. Set "partner" to the mark owner\'s name on an SVG entry or remove the field.',
   ]);
 });
 
@@ -241,7 +239,7 @@ test.each([
     label: "a numeric partner",
     entry: { reason: "mark", partner: 7 },
     message:
-      'brand-colours.json: "mark.svg": "partner" cannot identify the mark owner in its current form. Set it to the owner\'s name as a string for a third-party SVG mark or remove the field.',
+      'brand-colours.json: "mark.svg": Set "partner" to the name of the third party that owns the material as a string or remove the field.',
   },
 ])("reports how to fix $label", ({ entry, message }) => {
   expect(() => parseAllowlistEntry("mark.svg", entry)).toThrow(message);

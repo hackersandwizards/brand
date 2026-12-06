@@ -94,7 +94,6 @@ test("a value moved to another file moves its entry, while the list's total for 
 
 const partnerLogo = "public/conf-logo.svg";
 const partner = { [partnerLogo]: { partner: "A Conference", reason: "r" } };
-const misplacedPartner = { "a.ts": { ...zero, hex: 1, partner: "A Conference", reason: "r" } };
 
 test("exempts a named partner SVG from HEAD growth checks", () => {
   expect(
@@ -110,13 +109,18 @@ test("exempts a named partner SVG from HEAD growth checks", () => {
   ).toHaveLength(1);
 });
 
-test("flags a partner entry on a non-SVG file", () => {
-  // Only an SVG named for its owner is a partner's mark.
-  expect(violations({ "a.ts": { ...zero, hex: 1 } }, misplacedPartner, { committed: {} })).toEqual([
-    'brand-colours.json: a.ts: "partner" can only exempt a named third-party SVG mark. Set "partner" to the mark owner\'s name on an SVG entry or remove the field.',
-    "brand-colours.json: a.ts hex increases the total allowance beyond what HEAD and the pin-change rule permit. Replace excess values with brand tokens, then run bun run brand-colours --tighten.",
-  ]);
-});
+test.each(["reference.html", "tokens.json"])(
+  "leaves named third-party material in %s uncounted",
+  (file) => {
+    expect(
+      violations(
+        { [file]: { ...zero, hex: 1 } },
+        { [file]: { partner: "Owner", reason: "third-party reference" } },
+        { committed: {} },
+      ),
+    ).toEqual([]);
+  },
+);
 
 test("flags a partner entry with a blank owner", () => {
   const unnamed = { [partnerLogo]: { ...zero, hex: 32, partner: " ", reason: "r" } };
@@ -129,10 +133,11 @@ test("preserves a named partner SVG entry when tightening", () => {
   expect(tighten({ [partnerLogo]: { ...zero, hex: 30 } }, partner)).toEqual(partner);
 });
 
-test("keeps a misplaced partner reportable after tightening", () => {
+test("keeps a blank partner owner reportable after tightening", () => {
   const counts = { "a.ts": { ...zero, hex: 1 } };
-  expect(violations(counts, tighten(counts, misplacedPartner), { committed: {} })).toEqual(
-    violations(counts, misplacedPartner, { committed: {} }),
+  const unnamed = { "a.ts": { ...zero, hex: 1, partner: " ", reason: "r" } };
+  expect(violations(counts, tighten(counts, unnamed), { committed: {} })).toContain(
+    'brand-colours.json: a.ts: Set "partner" to the name of the third party that owns the material or remove the field.',
   );
 });
 

@@ -66,10 +66,11 @@ metrics at zero, and writes no list where none was and nothing is found.
 }
 ```
 
-A third party's mark, such as a partner conference's or a client's logo as an SVG, carries its
-owner's colours, not the brand's. Its entry names the owner in `partner` and its reason, takes no
-counts, and may be added in any commit: the scan leaves the file uncounted and prints every partner
-mark it allowed. `partner` on any file but an SVG fails.
+Use `partner` for a third party's own material that carries its owner's colours. This includes
+its mark, an export of its pages kept as received, its design tokens, and colours measured from
+its product and stored as data. h&w's own surfaces never qualify, whatever they show. Name the
+owner in `partner` and give the entry a `reason`. The entry takes no counts and may be added in
+any commit. The scan leaves the file uncounted and prints the entry on every run.
 
 ```json
 {
@@ -102,7 +103,7 @@ entry still needs its reason. The scan prints the pin change it saw.
 `brand-colours`, `brand-copies` and `brand-scan` read every file `git ls-files` lists (tracked and
 untracked, `.gitignore` honoured) except these, and print each one they applied with its file
 count. Nothing else is skipped: `public/`, `docs/`, `src/content/` and SVGs are read. A file of
-yours that should not count, such as a sent document or a third-party mark, goes in the
+yours that should not count, such as a sent document or third-party material, goes in the
 allowlist by name with its reason.
 
 | Exception     | Skips                                                                                                                                                                                  | Why                                                                                                                                 |

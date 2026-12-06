@@ -24,6 +24,7 @@ import {
 const USAGE = `usage: brand-colours [--tighten]
 Counts colours, radii, shadows and fonts off the brand tokens in the working tree and compares
 them with brand-colours.json; exits 1 on a finding.
+Names of third-party owners in "partner" exempt their material from counts. Give each entry a reason.
   --tighten  lowers every entry to today's count and drops metrics and entries at zero; creates
              the allowlist from today's counts where none exists and a count is found. Raises an
              entry, or adds one with an empty reason, only during a pin change, to what HEAD's
@@ -38,27 +39,27 @@ export type AllowlistBaseline = {
 };
 export const ALLOWLIST = "brand-colours.json";
 
-/** The partner entry for an SVG naming the third party it belongs to. */
-const partnerEntry = (file: string, entry: Allowlist[string] | undefined) =>
-  entry?.partner?.trim() && extname(file) === ".svg" ? entry : undefined;
+/** The partner entry naming the third party that owns the material. */
+const partnerEntry = (entry: Allowlist[string] | undefined) =>
+  entry?.partner?.trim() ? entry : undefined;
 
-/** Whether an entry is a partner's mark. */
-export const isPartner = (file: string, entry: Allowlist[string] | undefined) =>
-  partnerEntry(file, entry) !== undefined;
+/** Whether an entry names the third party that owns the material. */
+export const isPartner = (entry: Allowlist[string] | undefined) =>
+  partnerEntry(entry) !== undefined;
 
 /** The allowlist's sum of one metric, the files in `skip` left out. */
 const metricTotal = (allow: Allowlist, k: Metric, skip: Set<string>) =>
   Object.entries(allow).reduce((sum, [f, e]) => sum + (skip.has(f) ? 0 : (e[k] ?? 0)), 0);
 
-/** Lists the allowlist paths that qualify as named partner marks. */
+/** Lists the allowlist paths with a named third-party owner. */
 const partnerFiles = (allow: Allowlist) =>
-  Object.keys(allow).filter((file) => isPartner(file, allow[file]));
+  Object.keys(allow).filter((file) => isPartner(allow[file]));
 
 /** Findings where a scanned file's counts sit above or below its allowlist entry. */
 export const countViolations = (files: Record<string, Counts>, allow: Allowlist) => {
   const out: string[] = [];
   for (const [file, counts] of Object.entries(files)) {
-    if (isPartner(file, allow[file])) continue;
+    if (isPartner(allow[file])) continue;
     const entry = allow[file];
     for (const k of METRICS) {
       const allowed = entry?.[k] ?? 0;
@@ -82,7 +83,7 @@ export const entryViolations = (
   counts: Counts | undefined,
 ) => {
   const out: string[] = [];
-  const partner = isPartner(file, entry);
+  const partner = isPartner(entry);
   if (!entry.reason?.trim())
     out.push(
       `${ALLOWLIST}: ${file} has an undocumented exception. Set its "reason" to explain why the exception is needed.`,
@@ -93,14 +94,14 @@ export const entryViolations = (
     );
   if (entry.partner !== undefined && !partner)
     out.push(
-      `${ALLOWLIST}: ${file}: "partner" can only exempt a named third-party SVG mark. Set "partner" to the mark owner's name on an SVG entry or remove the field.`,
+      `${ALLOWLIST}: ${file}: Set "partner" to the name of the third party that owns the material or remove the field.`,
     );
   return out;
 };
 
 /** Metrics whose non-partner allowlist total grew against HEAD. */
 export const grownMetrics = (allow: Allowlist, committed: Allowlist) => {
-  // Partner marks count in no total. One in the committed list counts there too where the working
+  // Partner entries count in no total. One in the committed list counts there too where the working
   // tree turns it partner, so that frees no total for another entry to grow into.
   const now = new Set(partnerFiles(allow));
   const before = new Set([...now, ...partnerFiles(committed)]);
@@ -129,7 +130,7 @@ export const violations = (
   const grown = baseline ? grownMetrics(allow, baseline.committed) : new Set<Metric>();
   for (const [file, entry] of Object.entries(allow)) {
     out.push(...entryViolations(file, entry, files[file]));
-    if (!baseline || isPartner(file, entry)) continue;
+    if (!baseline || isPartner(entry)) continue;
     const raised = grownEntryMetrics(entry, baseline.committed[file], baseline.ceiling?.[file]);
     for (const k of raised.filter((metric) => grown.has(metric)))
       out.push(
@@ -147,7 +148,7 @@ export const tighten = (
   const next = new Map<string, Allowlist[string]>();
   for (const [file, counts] of Object.entries(files)) {
     const prior = allow?.[file];
-    const partner = partnerEntry(file, prior);
+    const partner = partnerEntry(prior);
     if (partner) {
       next.set(file, partner);
       continue;
@@ -195,7 +196,7 @@ export function parseAllowlistEntry(file: string, entry: unknown): Allowlist[str
     );
   if (partner !== undefined && typeof partner !== "string")
     throw new Error(
-      `${label}: "partner" cannot identify the mark owner in its current form. Set it to the owner's name as a string for a third-party SVG mark or remove the field.`,
+      `${label}: Set "partner" to the name of the third party that owns the material as a string or remove the field.`,
     );
   validateColourCounts(entry, label);
   // Tightening keeps an existing partner entry, including its metadata and key order.
@@ -252,8 +253,8 @@ if (import.meta.main) {
   const report = exceptionReport("brand-colours", skipped);
   if (report) console.log(report);
   for (const [file, e] of Object.entries(allow ?? {}))
-    if (isPartner(file, e))
-      console.log(`brand-colours: partner mark ${file} (${e.partner}): ${e.reason}`);
+    if (isPartner(e))
+      console.log(`brand-colours: third-party material ${file} (${e.partner}): ${e.reason}`);
   // Only a file holding more than the committed list allows is read at HEAD.
   const ceiling: Record<string, Counts> = {};
   if (committed && pinChange("brand-colours"))
