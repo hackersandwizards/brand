@@ -139,7 +139,7 @@
   },
   "prettier": "@hackersandwizards/scaffolding/prettier",
   "dependencies": {
-    "puppeteer-core": "26.0.0"
+    "puppeteer-core": "26.1.0"
   },
   "admin": {
     "label": "Brand",
