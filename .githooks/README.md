@@ -6,7 +6,7 @@ Project-scoped hooks at `.githooks/`, enabled per clone by `bun install` (the `p
 
 | Hook            | Trigger                                                     | Runs                                                                                                                                            |
 | --------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pre-commit`    | every commit that is not a conflict-free merge              | `bun run check:staged`: scaffolding's `check-staged` (gitleaks, coupling, confidential, Prettier, ESLint, Oxlint, Stylelint on CSS and Astro, ShellCheck on staged shell scripts, markdownlint on staged Markdown; `check-licenses` when `package.json` or `bun.lock` is staged, `admin-check` when an item is) |
+| `pre-commit`    | every commit that is not a conflict-free merge              | `bun run check:staged`: scaffolding's `check-staged` (betterleaks, coupling, confidential, Prettier, ESLint, Oxlint, Stylelint on CSS and Astro, ShellCheck on staged shell scripts, markdownlint on staged Markdown; `check-licenses` when `package.json` or `bun.lock` is staged, `admin-check` when an item is) |
 | `commit-msg`    | every commit                                                | `check-confidential` on the message                                                                                                             |
 | `pre-push`      | every push                                                  | `check-confidential prepush` refuses commits listed in `.confidential-purged.json` and runs Git LFS when needed. Then `bun run check --changed` selects fast steps by the pushed branch's changed paths. Unmapped paths select all fast steps. Source changes select the fast unit suite. The full gate also runs the integration suite, the catalog build and its tests, and the generated output check. |
 | `post-merge`    | a merge that changed `bun.lock` or `package.json`           | `install`: a held lock skips it, and a skip or failure is named on stderr |
@@ -19,6 +19,6 @@ Project-scoped hooks at `.githooks/`, enabled per clone by `bun install` (the `p
 ## Troubleshooting
 
 - **Hooks not firing**: confirm `git config core.hooksPath` returns `.githooks` and `ls .githooks` shows executable files.
-- **bun, gitleaks, prettier or eslint missing**: the commit fails closed; `brew install gitleaks`, `bun install`.
+- **bun, betterleaks, prettier or eslint missing**: the commit fails closed; `brew install betterleaks`, `bun install`.
 - **git-lfs missing**: the push fails closed; `brew install git-lfs`.
 - **Other checks** run `bun run check` for the full gate or use the commands in `CLAUDE.md` to check a specific change.
