@@ -116,8 +116,8 @@
   },
   "devDependencies": {
     "@hackersandwizards/admin": "git+https://github.com/hackersandwizards/admin.git#v1.44.0",
-    "@hackersandwizards/scaffolding": "git+https://github.com/hackersandwizards/scaffolding.git#v5.57.2",
-    "@hackersandwizards/testimonials": "git+https://github.com/hackersandwizards/testimonials.git#v3.8.0",
+    "@hackersandwizards/scaffolding": "git+https://github.com/hackersandwizards/scaffolding.git#v5.57.3",
+    "@hackersandwizards/testimonials": "git+https://github.com/hackersandwizards/testimonials.git#v3.9.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/bun": "1.4.5",
     "@typescript/native": "npm:typescript@7.0.2",

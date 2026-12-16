@@ -195,7 +195,8 @@ class BrowserListFilter {
 
   /** Load and install the optional source page's rows, then refresh the filter. */
   private readonly load = () => {
-    this.loading ??= this.source
+    if (this.loading) return;
+    this.loading = this.source
       .load(
         (rows) => this.view.install(rows),
         this.apply,
