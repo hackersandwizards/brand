@@ -132,10 +132,13 @@ test(
     const component = await loadComponent("/expert/components/SpaceNav.astro");
     const container = await experimental_AstroContainer.create();
     const branch = { ...node, href: "/space/branch", children: [node] };
-    const render = (labels?: Record<string, unknown>) =>
-      container.renderToString(component, {
+    const render = async (labels?: Record<string, unknown>) => {
+      const html = await container.renderToString(component, {
         props: { ...fixtures.SpaceNav.props, nodes: [branch], pageCount: 2, labels },
       });
+      // Astro prefixes the script URL with the checkout path, which can include /home/.
+      return html.replace(`src="${ROOT}/`, 'src="/');
+    };
     const english: string = await render();
     for (const text of ["Browse " + P, "2 pages", P + " home", "Overview", P + " sections"])
       expect(english).toContain(text);

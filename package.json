@@ -1,6 +1,6 @@
 {
   "name": "@hackersandwizards/brand",
-  "version": "2.33.3",
+  "version": "2.33.4",
   "private": true,
   "description": "The hackers&wizards brand: tokens, print layer, fonts, logos, the expert UI layer and its components, the press photos, the verbal identity (claim, home headline, mission, vision, values, terms, retired slogans), the LinkedIn post renderers with their sketch prompt, the mail signature template, the colour, copy, component, element and retired-line checks a consumer runs in its gate and the list-marker check it runs by hand, the list marker rule and the shared elements.",
   "keywords": [
@@ -110,9 +110,10 @@
     "check:staged": "check-staged"
   },
   "overrides": {
+    "css-what": "8.1.0",
     "micromark-extension-math>katex": "0.19.1",
-    "minimatch": "11.0.10",
-    "qs": "6.17.1"
+    "minimatch": "11.0.18",
+    "qs": "6.17.2"
   },
   "devDependencies": {
     "@hackersandwizards/admin": "git+https://github.com/hackersandwizards/admin.git#v1.44.1",

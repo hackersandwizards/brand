@@ -4,6 +4,7 @@ import { z } from "astro/zod";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fontFaceRules } from "../../generated/font-faces";
 import own from "../../package.json";
 import { elementCss } from "../../scan/element-rules";
 import { ROOT } from "../../scripts/git";
@@ -13,7 +14,14 @@ import { ROOT } from "../../scripts/git";
 // sit in story pages only, so a run over the home alone reads neither.
 const css = ["generated/tokens.root.css", "tokens/marker.css"]
   .map((f) => readFileSync(join(ROOT, f), "utf8"))
-  .concat(elementCss())
+  // marker.css uses Inter's baseline. The same fixture opens from disk and over HTTP.
+  .concat(
+    fontFaceRules(
+      (file) =>
+        `data:font/woff2;base64,${readFileSync(join(ROOT, "tokens/fonts", file), "base64")}`,
+    ),
+    elementCss(),
+  )
   .join("\n");
 const html = (body: string, style = "") =>
   `<!doctype html><html><head><meta charset="utf-8"><style>${css}

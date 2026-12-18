@@ -37,10 +37,11 @@ const page = (css = "") => `<!doctype html><html><head><meta charset="utf-8">
 <body class="hw-focus-ring">
 ${["screen", "dense", "print", "stage"]
   .flatMap((scale) =>
-    ["light", "dark"].map(
-      (theme) =>
-        `<section data-hw-scale="${scale}" data-theme="${theme}">${theme === "light" ? tiles : tiles.replaceAll("data-hw-tile", "data-hw-sample")}</section>`,
-    ),
+    ["light", "dark"].map((theme) => {
+      // A shared radio group unchecks earlier samples during parsing, starting a colour transition.
+      const samples = tiles.replaceAll('name="demo-topic"', `name="demo-topic-${scale}-${theme}"`);
+      return `<section data-hw-scale="${scale}" data-theme="${theme}">${theme === "light" ? samples : samples.replaceAll("data-hw-tile", "data-hw-sample")}</section>`;
+    }),
   )
   .join("\n")}
 <div data-hw-exception="total-band"><table class="hw-table"><tr><td>Sum</td></tr></table></div>
