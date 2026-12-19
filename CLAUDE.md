@@ -75,7 +75,9 @@ data or secret.
   `applications/linkedin-visuals/*.ts` and `*.txt`, the slide sketch prompt `applications/slide-visuals/*.ts` and `*.txt`, the mail signature template `applications/mail-signature/`, the README's reference pages `docs/*.md`, the element tile a consumer's catalogue shows (`catalog/Element.astro`, exported as `./Element.astro`, with `ElementScript.astro` and the samples `element-demos.ts`), the consumer checks `scan/*.ts` with the one dependency they need, `puppeteer-core` (the two LinkedIn renderers need `sharp`, which the consumer installs), and `LICENSE`. `test/package.test.ts` fails on anything else.
 - A consumer runs a brand command as `bun run <name>`, never `bunx`, which downloads a same-named
   npm package where none is installed. From Python, HTML or a skill, it reads an exported file at
-  its path in `node_modules/@hackersandwizards/brand/`.
+  its path in `node_modules/@hackersandwizards/brand/`. Renaming a command, changing its arguments
+  or moving an exported file breaks consumers: the release commit names it. A change of
+  devDependencies alone ships nothing and is no release.
 - The two engines are their own packages, and their components never enter this one: slides in
   `@hackersandwizards/slides`, the document base, the document components and the PDF renderer in
   `@hackersandwizards/documents`. Their values do, every one of them:
