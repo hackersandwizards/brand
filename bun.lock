@@ -10,7 +10,7 @@
       "devDependencies": {
         "@hackersandwizards/admin": "git+https://github.com/hackersandwizards/admin.git#v1.44.1",
         "@hackersandwizards/scaffolding": "git+https://github.com/hackersandwizards/scaffolding.git#v5.59.0",
-        "@hackersandwizards/testimonials": "git+https://github.com/hackersandwizards/testimonials.git#v3.9.0",
+        "@hackersandwizards/testimonials": "git+https://github.com/hackersandwizards/testimonials.git#v3.10.0",
         "@tailwindcss/vite": "4.3.5",
         "@types/bun": "1.5.0",
         "@typescript/native": "npm:typescript@7.1.2",
@@ -235,7 +235,7 @@
 
     "@hackersandwizards/scaffolding": ["@hackersandwizards/scaffolding@github:hackersandwizards/scaffolding#93fe808", { "dependencies": { "@astrojs/astro2tsx": "0.1.6", "@astrojs/compiler-rs": "0.6.0", "@eslint/js": "10.0.1", "@fast-check/vitest": "0.6.2", "@imagemagick/magick-wasm": "0.0.47", "@stryker-mutator/api": "10.2.0", "@stryker-mutator/core": "10.2.0", "@stryker-mutator/vitest-runner": "10.2.0", "@tesseract.js-data/deu": "1.0.0", "@tesseract.js-data/eng": "1.0.0", "@volar/language-core": "2.4.34", "@volar/typescript": "2.4.34", "chrome-devtools-mcp": "1.17.0", "dependency-cruiser": "18.9.1", "eslint-config-prettier": "10.2.0", "eslint-plugin-playwright": "2.12.3", "globals": "17.15.0", "jscpd": "5.4.4", "jsonc-parser": "3.3.1", "knip": "6.56.2", "markdownlint-cli2": "0.25.0", "oxlint": "1.98.0", "oxlint-tsgolint": "7.1.2000", "postcss-html": "2.0.1", "prettier-plugin-astro": "1.1.2", "stylelint-config-recommended": "19.1.0", "stylelint-value-no-unknown-custom-properties": "7.0.0", "tesseract.js": "7.0.0", "typescript-eslint": "8.76.0", "vitest": "5.1.2" }, "peerDependencies": { "astro": ">=7", "astrobook": ">=0.13", "eslint": ">=10", "eslint-plugin-astro": ">=1", "prettier": ">=3", "stylelint": ">=18", "typescript": ">=5 <6.1" }, "optionalPeers": ["astro", "astrobook", "eslint", "eslint-plugin-astro", "prettier", "stylelint", "typescript"], "hasInstallScript": true, "bin": { "scaffold": "bin/scaffold.ts", "check-structure": "bin/check-structure.ts", "check-confidential": "bin/check-confidential.ts", "check-staged": "bin/check-staged.ts", "check-pins": "bin/check-pins.ts", "check-lock": "template/.githooks/check-lock.ts", "chrome-mcp": "bin/chrome-mcp.ts", "scaffolding": "bin/scaffolding.ts", "scaffolding-mutation": "bin/scaffolding-mutation.ts", "scaffolding-explore": "bin/scaffolding-explore.ts", "raise-pins": "bin/raise-pins.ts", "raise-all": "bin/raise-all.ts", "push-own": "bin/push-own.ts", "with-server": "bin/with-server.ts", "check-links": "bin/check-links.ts" } }, "hackersandwizards-scaffolding-93fe808", "sha512-yXhlGFRNbyNl0AnsGP+dtKX0GTXvCPbw+pQKqK0LmxwSDqI7I6Fm3JaJaXrVPVHYCmXoOl0/dIuMTyd0ST1nRw=="],
 
-    "@hackersandwizards/testimonials": ["@hackersandwizards/testimonials@github:hackersandwizards/testimonials#427fd4e", { "hasInstallScript": true }, "hackersandwizards-testimonials-427fd4e", "sha512-QvIdZLUZl9+/SbC3Kqv3W0l6g256JYrO9pztNTuf+GnKCUzt3RMwg3rg9tXF9Z2KEtkwUlin1yBKRu3kBBEdeg=="],
+    "@hackersandwizards/testimonials": ["@hackersandwizards/testimonials@github:hackersandwizards/testimonials#8df34e1", { "hasInstallScript": true }, "hackersandwizards-testimonials-8df34e1", "sha512-+/iVXxFHSZuUgP4NG5EqgQp32A9QzA5pDcngL3Wc3QvWb732zgbTjTQhAejOjL3PMH+nzeje7wbWWdLUyzlcEg=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
