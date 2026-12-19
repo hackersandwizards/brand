@@ -121,13 +121,22 @@ const phoneFrame = (html: string) =>
   `<!doctype html><meta charset="utf-8"><style>body{margin:0;width:440px;height:956px;background:#fff}iframe{width:440px;height:956px;border:0;border-radius:56px}</style><iframe srcdoc="${attrEscape(html)}"></iframe>`;
 
 type Screen =
-  "mac-desktop" | "mac-lock" | "ipad-lock" | "ipad-home" | "iphone-lock" | "iphone-home" | "call";
+  | "mac-desktop"
+  | "mac-lock"
+  | "ipad-lock"
+  | "ipad-home"
+  | "iphone-lock"
+  | "iphone-home"
+  | "iphone-duo"
+  | "call";
 const SCREENS_BY_FILE: Partial<Record<WallFile, Screen[]>> = {
   mac: ["mac-desktop", "mac-lock"],
   ipad: ["ipad-lock"],
   "ipad-home": ["ipad-home"],
   iphone: ["iphone-lock"],
   "iphone-home": ["iphone-home"],
+  "iphone-duo": ["iphone-duo"],
+  "iphone-duo-home": ["iphone-duo"],
   call: ["call"],
 };
 
@@ -169,6 +178,12 @@ const SCREEN_MOCKS: Record<Screen, (wall: string, tone: Tone) => ScreenMock> = {
   "iphone-home": (u) => ({
     html: phoneFrame(mockPage({ width: 440, height: 956 }, u, iphoneHome())),
     viewport: { width: 440, height: 956 },
+    regions: [],
+  }),
+  // Compare the two possible outer-display crops without guessing where iOS puts controls.
+  "iphone-duo": (u) => ({
+    html: `<!doctype html><style>body{margin:0;display:flex;gap:40px}div{width:466px;height:678px;background:url("${u}") center/cover}div+div{background-position:right}</style><div></div><div></div>`,
+    viewport: { width: 972, height: 678 },
     regions: [],
   }),
   call: (u) => ({
@@ -240,6 +255,10 @@ export async function renderVariantMocks(b: Renderer, out: string, wallpaper: Va
     ...pairedScreens(wallpaper),
     { panel: "call", ...screenMock("call", wallpaper.files.call, wallpaper.tone) },
   ];
+  for (const panel of ["iphone-duo", "iphone-duo-home"]) {
+    const file = wallpaper.files[panel];
+    if (file) shots.push({ panel, ...screenMock("iphone-duo", file, wallpaper.tone) });
+  }
   for (const { panel, html, viewport } of shots) {
     const jpg = await toJpeg(await b.shot(html, viewport));
     writeFileSync(join(dir, `${wallpaper.name}-${panel}.jpg`), jpg);

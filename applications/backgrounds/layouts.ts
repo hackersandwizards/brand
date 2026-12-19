@@ -193,6 +193,12 @@ const LAYOUTS: Record<WallFile, Record<string, El[]>> = {
     "wiz-band": [["w", 64, 188, 738]],
     "wiz-giant": [["w", 520, -40, 300]],
   },
+  "iphone-duo": {
+    // Keep the ink low, above y 630 and within x 480-700, right of the fold. Centre it in
+    // the overlap of the centred and right-aligned outer crops. Leave the home screen bare.
+    "logo-low": [["l", 34.5, 508, 552]],
+  },
+  "iphone-duo-home": { ground: [] },
   call: {
     "lw-split": [
       ["w", 560, 1290, 520],

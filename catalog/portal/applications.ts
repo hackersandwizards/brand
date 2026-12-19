@@ -23,7 +23,7 @@ const FAMILY_DESCRIPTIONS: Family[] = [
   {
     id: "backgrounds",
     title: "Backgrounds for devices and calls",
-    note: "The dark (night) family: the lockup on every file, low on the device screens (bottom right on the landscape ones, centred on the others), small above the head in calls. Set on the devices by hand.",
+    note: "Set the Night backgrounds by hand. The lockup sits low on device screens and above the head in calls. On iPhone Duo, use the lockup to the right of the fold on the Lock Screen and the plain Night background on the Home Screen.",
     dir: "applications/backgrounds",
   },
   {

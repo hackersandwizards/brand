@@ -33,7 +33,7 @@ test.each([
   expect(parseBackgroundArgs(args)).toEqual({ out: "/output", chosen, mocks });
 });
 
-test("names the dark comparison files, with separate homes for iPad and iPhone", () => {
+test("names the dark comparison files, with separate homes for iPad, iPhone and iPhone Duo", () => {
   expect(darkWallpapers("/assets")).toEqual({
     name: "dark",
     tone: "dark",
@@ -43,6 +43,8 @@ test("names the dark comparison files, with separate homes for iPad and iPhone",
       "ipad-home": "/assets/ipad-home-background.png",
       iphone: "/assets/iphone-lock-background.png",
       "iphone-home": "/assets/iphone-home-background.png",
+      "iphone-duo": "/assets/iphone-duo-lock-background.png",
+      "iphone-duo-home": "/assets/iphone-duo-home-background.png",
       call: "/assets/call-background.png",
     },
   });
@@ -71,6 +73,7 @@ test.each([
   { screen: "ipad-home", width: 1376, height: 1032, regions: [[188, 520, 1000, 512]] },
   { screen: "iphone-lock", width: 440, height: 956, regions: [] },
   { screen: "iphone-home", width: 440, height: 956, regions: [] },
+  { screen: "iphone-duo", width: 972, height: 678, regions: [] },
   {
     screen: "call",
     width: 1700,

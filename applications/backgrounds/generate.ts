@@ -243,6 +243,8 @@ export function darkWallpapers(dir = DARK): VariantWallpaperSet {
       "ipad-home": join(dir, "ipad-home-background.png"),
       iphone: join(dir, "iphone-lock-background.png"),
       "iphone-home": join(dir, "iphone-home-background.png"),
+      "iphone-duo": join(dir, "iphone-duo-lock-background.png"),
+      "iphone-duo-home": join(dir, "iphone-duo-home-background.png"),
       call: join(dir, "call-background.png"),
     },
   };

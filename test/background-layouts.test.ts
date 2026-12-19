@@ -1,5 +1,20 @@
 import { expect, test } from "vitest";
 import { parseLayoutArgs, planLayouts } from "../applications/backgrounds/layouts";
+import { fileDevice, fileSize } from "../applications/backgrounds/wall";
+
+test("the iPhone Duo uses one landscape canvas with the lockup only on the lock screen", () => {
+  const jobs = planLayouts("/output", ["dark"], ["iphone-duo:logo-low", "iphone-duo-home:ground"]);
+  expect(jobs).toMatchObject([
+    { wallpaper: { file: "iphone-duo" }, elements: [["l", 34.5, 508, 552]] },
+    { wallpaper: { file: "iphone-duo-home" }, elements: [] },
+  ]);
+  for (const {
+    wallpaper: { file },
+  } of jobs) {
+    expect(fileDevice(file)).toBe("iphone");
+    expect(fileSize(file)).toEqual({ width: 951, height: 669, scale: 3 });
+  }
+});
 
 test("selects known layout IDs in device order for each base", () => {
   const jobs = planLayouts(

@@ -17,6 +17,8 @@ export const DEVICES: Record<Device, Canvas> = {
 const IPAD_WIDE = { width: 1366, height: 1024, scale: 2 };
 // Apple Studio Display 27", 5120 x 2880 at 2x: its own file, as a MacBook file left bars there.
 const STUDIO = { width: 2560, height: 1440, scale: 2 };
+// The unfolded iPhone Duo in landscape. iOS crops the same file for the outer display.
+const DUO = { width: 951, height: 669, scale: 3 };
 
 export type WallFile =
   | "mac"
@@ -26,11 +28,17 @@ export type WallFile =
   | "ipad-home-wide"
   | "iphone"
   | "iphone-home"
+  | "iphone-duo"
+  | "iphone-duo-home"
   | "call";
 
-export const fileDevice = (f: WallFile) => f.replace(/-(home(-wide)?|studio)$/, "") as Device;
-export const fileSize = (f: WallFile) =>
-  f === "ipad-home-wide" ? IPAD_WIDE : f === "mac-studio" ? STUDIO : DEVICES[fileDevice(f)];
+export const fileDevice = (f: WallFile) => f.split("-")[0] as Device;
+export function fileSize(f: WallFile) {
+  if (f === "ipad-home-wide") return IPAD_WIDE;
+  if (f === "mac-studio") return STUDIO;
+  if (f === "iphone-duo" || f === "iphone-duo-home") return DUO;
+  return DEVICES[fileDevice(f)];
+}
 
 export const C = {
   teal: colors["--color-teal"],

@@ -73,6 +73,9 @@ line that states one of `verbal.json`'s lines in other words. Four places do: th
 banners, now changed; the LinkedIn company cover and the `.github` social preview, which stay
 (see "Open").
 
+The iPhone Duo backgrounds came after this inventory: `iphone-duo-lock` shows the lockup and
+`iphone-duo-home` shows no mark or words.
+
 ## The booth banners
 
 The surface: two Pixlip GO lightbox frames in front of the stand wall, 1 x 2 m on the floor and
