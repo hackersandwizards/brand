@@ -71,6 +71,7 @@ How to add each to your gate, what it reads, where its exceptions go and how to 
 - [The internal header and the catalog](docs/header.md): the header every internal page wears and the catalogs' nav
 - [Logos, favicon, press photos and words](docs/assets.md): the logo's cuts and geometry, clear space, minimum size
 - [Checks for your gate](docs/checks.md): the six checks, their exception lists, raising your pin
+- [Repository layout](docs/layout.md): where each part of this repository lives
 
 The exported files and the commands are the whole interface: any other path in the package may
 move in the next tag.

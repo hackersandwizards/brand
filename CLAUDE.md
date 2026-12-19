@@ -7,11 +7,10 @@ static fonts, logos, the expert UI layer, and the checks each consumer runs in i
 This repo is public on GitHub (`github.com/hackersandwizards/brand`), its history included.
 Consumers install it as a Git dependency pinned to a tag,
 `git+https://github.com/hackersandwizards/brand.git#v<version>`, which needs no GitHub access. No
-registry. The rollout is staged: this core first, component packages from talks and os later,
-moving into the core only once two surfaces share them. `"private": true` stays: nothing is ever
+registry. `"private": true` stays: nothing is ever
 published to a registry. A release is a lightweight tag `v<version>` matching `package.json`
 (`git tag v<version>`, never `-a`), so a consumer's `bun.lock` records the commit rather than a tag
-object. After the tag, run `bun run raise-all`: it raises every consumer checkout on the machine, and an agent opens only a consumer it reports red. A change of devDependencies alone ships nothing and is no release. Nothing here writes into another repo: no sync, no copy script.
+object. Nothing here writes into another repo: no sync, no copy script.
 
 **Anyone can read this whole repo, its history included.** Nothing goes in that may not be
 public: no price, rate, discount, margin, offer, invoice, client term, client document, personal
@@ -19,77 +18,14 @@ data or secret.
 
 ## Layout
 
-- `tokens/`, `logos/`, `expert/`, `elements/`: the brand files, each listed in `manifest.json`
-  with its sha256. `elements/` holds the shared elements every system renders, one plain-CSS
-  file each with the four scales in `scales.css`, and the framework-free scripts the elements need
-  (`behaviour.ts`, with `copy.ts` for a copy-only page and `carousel.ts` for carousel-only wiring,
-  `form.ts`, `code.ts`, `list-filter-browser.ts` (with the shared list-filter protocol in
-  `list-filter-state.ts` and the compatibility exports in `list-filter.ts`), `table.ts`). The
-  behaviour modules `command.ts`, `list-navigation.ts`, `motion-preference.ts`, `popover.ts`, `tree.ts` and `usage-hold.ts` are
-  internal implementation files. This repo owns every one of them: no other repo is a source.
-- `press/`: the press kit's photos, the founders' portraits and their photo together, as the
-  website's press page publishes them, with `press.json` naming what each shows and the credit.
-  In `manifest.json`. The press kit's texts stay with their owners: the bios in the website's
-  `src/data/profiles.ts` and os `src/content/documents/people/`, the company description in the website's copy.
-- `verbal/verbal.json`: the verbal identity (name, claim, home headline, the words it retires), exported as
-  `./verbal.json` and in `manifest.json`; the hub sync copies it into the voice skill. `verbal/imprint.json`:
-  the GmbH's imprint, exported as `./imprint.json`, which the mail signature template writes out.
-- Client marks are not brand's: `@hackersandwizards/testimonials` holds every company mark, with
-  `surface` deciding which a surface may show. Brand draws marks only in the channel banners,
-  reading them from that devDependency's `marks/`; `render.py` stops on a file no `allowed` entry names.
-- `applications/<family>/`: the files made from the brand for one use each, outside the package but
-  for the commands, prompts and template of `linkedin-visuals/`, `slide-visuals/` and `mail-signature/`:
-  device and call backgrounds, channel banners, LinkedIn post images, avatars, GitHub social previews, booth banners,
-  gradients, merch print files, device stickers, mail signatures, slide sketches. Where a script builds a family it sits beside the files and writes
-  there: `backgrounds/generate.ts` (Chrome helper `backgrounds/render.ts`), `booth/generate.ts`, `avatars/generate.ts`, `social-previews/generate.ts` (reads `gh`),
-  `merch/w1.ts` (shirt, hoodie, stickers), `device-stickers/devices.ts`, `channel-banners/render.py` (`uv run`). `linkedin-visuals/` ships as
-  three commands: `brand-linkedin-frame` (`frame.ts`) and `brand-linkedin-terminal` (`terminal.ts`)
-  write a post's image to the path the caller names, `brand-linkedin-sketch-prompt` prints
-  `sketch-prompt.txt`, the generated sketch's prompt, and each `sketch-example-<name>.txt`, a filled
-  prompt beside the post image it produced. `slide-visuals/` ships `brand-slide-sketch-prompt`
-  (`sketch-prompt.ts`), which prints `sketch-prompt.txt`, the prompt for a sketch beside a concept
-  slide's cards, and its worked example. `mail-signature/` holds one template with placeholders
-  (`template.html`, `template.txt`), filled by `fill.ts` and shipped as the `brand-mail-signature`
-  command (`cli.ts`); no person's signature lives here, since each carries personal data: os renders those from
-  its people records. Every
-  channel banner lives in `applications/channel-banners/`, the ones with client logos included.
-  A retired file is deleted; git history keeps it.
-- `generated/`: token formats built from `tokens/tokens.css`, the data formats with `expert/expert.css`'s type steps too (`:root` CSS with the colours again for a light island inside night, JSON, TS, Python, the slide pointer `cursor.svg`), `copy.js`, `elements/copy.ts` bundled from `scripts/copy-entry.ts`, the Shiki theme of its code palette (`code-theme.json`),
-  the faces of `tokens/fonts.css` (`fonts.json`), its rules as `fontFaceRules(base)` for a
-  surface serving the font files from its own path, with `preloadFiles`, the files to preload (`font-faces.ts`), and the `@font-face` rules of `tokens/print.css`
-  with the fallback faces of `tokens/fonts.css` (`static-fonts.css`), those fallback faces alone, which `print.css` imports (`fallback-faces.css`), and the flat builds `elements.css` and `document.css`, the two sources
-  with every `@import` inlined (exports `./elements.flat.css`, `./document.flat.css`). Never edit them; run `bun run tokens`.
-- `scan/`: the checks a consumer runs in its own `bun run check` (`brand-markers` by hand, outside it), each over its own working tree;
-  nothing here reads a consumer. `colours.ts` (`brand-colours`: colours, radii, shadows, fonts),
-  exceptions in the consumer's `brand-colours.json`. `copies.ts` (`brand-copies`) fails on a copy of
-  a brand file, exceptions in the consumer's `brand-copies.json`. The paths every scan skips are
-  `EXCEPTIONS` in `tree.ts`, each printed when applied and listed in `docs/checks.md`; a new one
-  needs a reason that file states. `allowlist.ts` reads and writes the colour, copy and component
-  allowlists and detects brand pin changes. `engine-style.ts` identifies styles inlined by the
-  documents engine. `components.ts` (`brand-scan`) fails on a consumer component named like an
-  expert component, exceptions in the consumer's `brand-scan.json`, run by os and the trainer hub.
-  `markers.ts` (`brand-markers`) measures the list markers of the pages a consumer names, the
-  rule being `tokens/marker.css`. `browser.ts` opens pages for both measuring scans.
-  `elements.ts` (`brand-elements`) uses `element-page.ts` to measure the shared elements on the
-  design-system pages from `brand-elements.json`. `element-source.ts` checks element-named source.
-  `retired.ts` (`brand-retired`) fails on a line of `verbal.json`'s `retired` list in
-  the built folders or files a consumer names.
-  A skill, script or document generator takes the file from the package, never a copy.
-- `README.md` and `docs/*.md`: what a consumer reads. The README holds what the package is, the
-  install line, the most used imports, the checks by name and the links; every other consumer fact
-  goes in the `docs/` file that owns its topic (`exports.md`, `elements.md`, `header.md`,
-  `assets.md`, `checks.md`), which ships in the package. `docs/agent-work/` stays out of it.
-- `catalog/`: the catalog, one Astro app in scaffolding's catalog shell (`catalog/astro.config.ts`,
-  preset `catalog()`), built to `dist/` and published by the reusable Pages workflow at
-  `https://hackersandwizards.github.io/brand/`. Its root is the brand portal, generated from this
-  repo's files only by `catalog/portal.ts`, which the route `pages/index.html.ts` runs in its own
-  process, with `catalog-assets/` (the elements as one stylesheet and the
-  PNGs the inlined SVGs embed) from their own route and the tracked files it links copied beside it
-  (`files.ts`). The element stories sit in `catalog/stories/` at `/catalog/`, each in the tile
-  `catalog/Element.astro`, and the expert components' stories beside them, in `ExpertFrame.astro`,
-  whose stylesheet `catalog/expert.css` compiles the apps' Tailwind stack for those pages alone. The portal's former
-  address `catalogue.html` (route `pages/[former].html.ts`) forwards to the root with its anchor.
-  The tests in `test/catalog/` read `dist/` after the build.
+`docs/layout.md` says where each part of the repository lives. Beyond it:
+
+- `generated/` is built from `tokens/`: never edit it, run `bun run tokens`.
+- A retired file under `applications/` is deleted; git history keeps it.
+- No person's mail signature lives here, since each carries personal data: os renders those from
+  its people records.
+- A new path in `EXCEPTIONS` (`scan/tree.ts`) needs a reason `docs/checks.md` states.
+- `docs/agent-work/` stays out of the package.
 
 ## Commands
 
@@ -137,12 +73,9 @@ data or secret.
   their OFL texts, the area marks with their Lucide licence, small logos,
   the press photos, `verbal/`, `manifest.json`, the LinkedIn post renderers and prompts
   `applications/linkedin-visuals/*.ts` and `*.txt`, the slide sketch prompt `applications/slide-visuals/*.ts` and `*.txt`, the mail signature template `applications/mail-signature/`, the README's reference pages `docs/*.md`, the element tile a consumer's catalogue shows (`catalog/Element.astro`, exported as `./Element.astro`, with `ElementScript.astro` and the samples `element-demos.ts`), the consumer checks `scan/*.ts` with the one dependency they need, `puppeteer-core` (the two LinkedIn renderers need `sharp`, which the consumer installs), and `LICENSE`. `test/package.test.ts` fails on anything else.
-- A consumer reaches brand through two surfaces only: a command in `bin`, run as `bun run <name>`
-  (never `bunx`, which downloads a same-named npm package where none is installed), and a file an
-  `exports` target names, imported or, from Python, HTML or a skill, read at its path in
-  `node_modules/@hackersandwizards/brand/`. Every other path is internal and may move. Renaming a
-  command, changing its arguments or moving an exported file breaks consumers: the release commit
-  names it.
+- A consumer runs a brand command as `bun run <name>`, never `bunx`, which downloads a same-named
+  npm package where none is installed. From Python, HTML or a skill, it reads an exported file at
+  its path in `node_modules/@hackersandwizards/brand/`.
 - The two engines are their own packages, and their components never enter this one: slides in
   `@hackersandwizards/slides`, the document base, the document components and the PDF renderer in
   `@hackersandwizards/documents`. Their values do, every one of them:
