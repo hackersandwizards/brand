@@ -418,9 +418,17 @@ test(
   "Back from a search submitted before the source page's load failed does not loop",
   async () => {
     const q = await held();
-    await q.keyboard.type("context");
+    // One input event keeps the debounce from recording a partial query before Enter.
+    await q.keyboard.sendCharacter("context");
+    // Fail the load after the form handles submit, with no pending evaluation on the old page.
+    await q.evaluate(() => {
+      document.addEventListener(
+        "submit",
+        () => (window as unknown as { failLoad(): void }).failLoad(),
+        { once: true },
+      );
+    });
     await q.keyboard.press("Enter");
-    await after(q, () => (window as unknown as { failLoad(): void }).failLoad());
     await expectBackWithoutSearch(q);
   },
   limit(60_000),

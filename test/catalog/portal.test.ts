@@ -275,11 +275,25 @@ test(
       .filter(({ data }) => !unmeasured.has(contrastMessageKey(data)))
       .map(({ target }) => target);
     expect(unreadable).toEqual([]);
+
+    // A second document reads the same file storage once Chrome has propagated each write.
+    const storage = await context.newPage();
+    await storage.goto(url);
+    await p.bringToFront();
+    const stored = (value: string) =>
+      storage.waitForFunction(
+        (wanted) => localStorage.getItem("theme") === wanted,
+        { polling: 50 },
+        value,
+      );
+
     await p.click("#theme-toggle");
     expect(await theme()).toEqual(["light", "false", "light"]);
+    await stored("light");
     await p.reload();
     expect(await theme()).toEqual(["light", "false", "light"]);
     await p.click("#theme-toggle");
+    await stored("dark");
     await p.reload();
     expect(await theme()).toEqual(["dark", "true", "dark"]);
     await context.close();

@@ -17,13 +17,14 @@ export default mergeConfig(base, {
     },
   ],
   test: {
-    // Run one test file at a time so the browser suites do not compete for Chrome.
-    fileParallelism: false,
+    // Browser files run in parallel, with their own Chrome process and serial tests.
+    maxWorkers: 16,
     projects: [
       {
         extends: true,
         test: {
           name: "unit",
+          fileParallelism: false,
           include: mutation
             ? [
                 "test/{behaviour,code,colour-rules,colours,copies,elements,list-filter,mail-signature,markers,retired,scan,space-nav,tokens,upgrade}.test.ts",

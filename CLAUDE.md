@@ -31,12 +31,13 @@ data or secret.
 
 - `bun run check`: scaffolding's runner (`scaffolding check`): format, ESLint, Oxlint, styles,
   typecheck, structure, coupling, import cycles, shell, markdown, spaces, confidential, licenses, the fast tests, the catalog build and the item
-  check (`admin`) side by side, then `check:integration`, `check:catalog` (the built portal and
-  stories, `brand-elements` and AA text contrast over every story) and `check:tokens` (the freshness of `generated/`).
+  check (`admin`) side by side, then `check:integration` and `check:catalog` side by side, then
+  `check:tokens` (the freshness of `generated/`). The catalog tests cover the built portal and
+  stories, including `brand-elements` and AA text contrast over every story.
   `scaffolding.browser` names `check:integration` and `check:catalog`, the steps that start a
   browser, which `bun run check --no-browser` and a push raising only the scaffolding or admin pin
-  leave out. Under load
-  the full gate can exceed 600 s. The stock hooks and the changed gate they use are documented in
+  leave out. On the 32-core workstation the full gate took 64.1 s with a one-minute load
+  between 47 and 70. The stock hooks and the changed gate they use are documented in
   `.githooks/README.md`.
   `bun install` points `core.hooksPath` at `.githooks/`.
 - `bun run scaffolding shell` runs ShellCheck over tracked shell scripts. `bun run scaffolding markdown`

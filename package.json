@@ -172,8 +172,10 @@
       "check:tokens": "builds the generated copy bundle and checks generated output"
     },
     "check": [
-      "check:integration",
-      "check:catalog",
+      [
+        "check:integration",
+        "check:catalog"
+      ],
       "check:tokens"
     ],
     "deploy": [

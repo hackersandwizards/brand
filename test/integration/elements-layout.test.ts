@@ -1,0 +1,525 @@
+import { defined } from "@hackersandwizards/scaffolding/defined";
+import { limit } from "@hackersandwizards/scaffolding/test-timeout";
+import { expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { transform } from "lightningcss";
+import own from "../../package.json";
+import { measurePage } from "../../scan/element-page";
+import { open } from "../../scan/browser";
+import { DEMOS } from "../../catalog/element-demos";
+import { ROOT } from "../../scripts/git";
+import { brand, browser, file, only, page, targetFile } from "./elements-fixtures";
+
+// The nearest theme decides: a light slide inside a dark page draws its elements by day.
+test(
+  "a light subtree inside a dark one draws the day rule",
+  async () => {
+    const r = await measurePage(
+      browser,
+      targetFile(
+        "nested.html",
+        page().replace(
+          "</body>",
+          '<div data-theme="dark"><div data-theme="light"><div data-hw-sample class="hw-card">Tag</div><span class="hw-label">Tag</span></div></div></body>',
+        ),
+      ),
+    );
+    expect(r.findings).toEqual([]);
+    const html = await browser.newPage();
+    await html.goto(
+      `file://${file("nested2.html", page().replace("</body>", '<div data-theme="dark"><div data-theme="light"><span id="probe" class="hw-label">Tag</span></div></div></body>'))}`,
+    );
+    const [day, probe] = await html.$eval("#probe", (probe) => {
+      const ref = document.createElement("span");
+      ref.className = "hw-label";
+      document.body.append(ref);
+      return [getComputedStyle(ref).color, getComputedStyle(probe).color];
+    });
+    await html.close();
+    expect(probe).toBe(day);
+  },
+  limit(60_000),
+);
+
+// A cell takes no shadow root; a remove button's icon sizes by the pill, not the browser's button
+// font, inside a 24 px target.
+test(
+  "an element in a table cell and a pill's remove button are measured",
+  async () => {
+    const r = await measurePage(
+      browser,
+      targetFile(
+        "cell.html",
+        page().replace(
+          "</body>",
+          '<table><tr><td class="hw-label">Zeitraum</td><td><span class="hw-pill">agentic<button type="button" class="hw-pill-remove" aria-label="Entfernen"></button></span></td></tr></table></body>',
+        ),
+      ),
+    );
+    expect(r.findings).toEqual([]);
+    const page2 = await browser.newPage();
+    await page2.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await page2.goto(`file://${file("cell2.html", page())}`);
+    const [target, icon, pill] = await page2.$eval(".hw-pill-remove", (b) => {
+      return [
+        b.getBoundingClientRect().width,
+        getComputedStyle(b, "::before").width,
+        getComputedStyle(browserDefined(b.parentElement, "pill remove button parent")).fontSize,
+      ];
+    });
+    await page2.close();
+    expect([target, icon]).toEqual([24, pill]);
+  },
+  limit(60_000),
+);
+
+// The link's underline offset is in em: its reference reads the cell's 14 px, not the table's parent.
+test(
+  "a link in a smaller table cell is measured at the cell's size",
+  async () => {
+    const r = await measurePage(
+      browser,
+      targetFile(
+        "cell-link.html",
+        page().replace(
+          "</body>",
+          '<table style="font-size: 14px"><tr><td><a class="hw-link" href="#x">Agenda</a></td></tr></table></body>',
+        ),
+      ),
+    );
+    expect(r.findings).toEqual([]);
+  },
+  limit(60_000),
+);
+
+// A link a surface sizes itself, in a flex row, an icon link too, keeps its em lengths: they compare
+// in em of each one's size, and a flex item's blockified display is the surface's.
+test(
+  "a link sized by its own class is measured in em of that size",
+  async () => {
+    const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/></svg>';
+    const row = (offset = "") =>
+      `<style>.own-size { font-size: 13px; ${offset} }</style><p style="display:flex"><a class="hw-link own-size" href="#y">Profil</a><a class="hw-link own-size" href="#z">${icon}Ada</a></p></body>`;
+    const r = await measurePage(
+      browser,
+      targetFile("sized-link.html", page().replace("</body>", row())),
+    );
+    expect(r.findings).toEqual([]);
+    // Control: the same links drawn 0.3em below the baseline fail.
+    const drift = await measurePage(
+      browser,
+      targetFile(
+        "sized-link-drift.html",
+        page().replace("</body>", row("text-underline-offset: 0.3em;")),
+      ),
+    );
+    expect(
+      drift.findings.map(({ element, label, prop, got, want }) => ({
+        element,
+        label,
+        prop,
+        got,
+        want,
+      })),
+    ).toEqual([
+      {
+        element: "link",
+        label: 'a.hw-link "Profil"',
+        prop: "text-underline-offset",
+        got: "0.3em",
+        want: "0.2em",
+      },
+      {
+        element: "link",
+        label: 'a.hw-link "Ada"',
+        prop: "text-underline-offset",
+        got: "0.3em",
+        want: "0.2em",
+      },
+    ]);
+  },
+  limit(60_000),
+);
+
+test(
+  "night is measured against the night rule",
+  async () => {
+    const r = await measurePage(
+      browser,
+      targetFile("night.html", page('[data-theme="dark"] .hw-pill { color: var(--color-ink) }')),
+    );
+    expect(r.findings.filter((f) => f.element === "pill").length).toBeGreaterThan(0);
+  },
+  limit(60_000),
+);
+
+// os 13 px, trainer hub 14 px, both dense.
+test(
+  "dense with data-hw-type=regular takes the expert set's regular text, dense alone 13 px",
+  async () => {
+    const p = await browser.newPage();
+    const read = async (attrs: string) => {
+      await p.goto(
+        pathToFileURL(
+          file(
+            `type-${attrs.length}.html`,
+            `<!doctype html><html ${attrs}><head><link rel="stylesheet" href="${brand("elements/scales.css")}"></head><body></body></html>`,
+          ),
+        ).href,
+      );
+      return p.evaluate(() => {
+        const s = getComputedStyle(document.documentElement);
+        return ["--text-ui", "--text-ui--line-height", "--text-micro"].map((v) =>
+          s.getPropertyValue(v).trim(),
+        );
+      });
+    };
+    const expert = readFileSync(join(ROOT, "expert/expert.css"), "utf8");
+    const regular = ["--text-ui", "--text-ui--line-height", "--text-micro"].map((v) =>
+      defined(expert.match(new RegExp(`\\n\\s*${v}: ([^;]+);`))?.[1], `expert type value for ${v}`),
+    );
+    expect(await read('data-hw-scale="dense" data-hw-type="regular"')).toEqual(regular);
+    expect(await read('data-hw-scale="dense"')).toEqual(["0.8125rem", "1.45", "0.6875rem"]);
+    await p.close();
+  },
+  limit(60_000),
+);
+
+test(
+  "the print button stands as tall as its text in the brand corner at paper size, a carded one in the small corner",
+  async () => {
+    const p = await browser.newPage();
+    await open(
+      p,
+      pathToFileURL(
+        file(
+          "button-print.html",
+          only(
+            '<div data-hw-scale="print"><a class="hw-button" id="paper" href="#">Go</a><div class="hw-card"><a class="hw-button" id="carded-paper" href="#">Go</a></div></div><div data-hw-scale="screen"><a class="hw-button" id="screen" href="#">Go</a><div class="hw-card"><a class="hw-button" id="carded" href="#">Go</a></div></div>',
+            "",
+            ["tokens/print.css"],
+          ),
+        ),
+      ).href,
+    );
+    const read = (id: string) =>
+      p.$eval(`#${id}`, (e) => {
+        const s = getComputedStyle(e);
+        return [
+          s.minHeight,
+          s.fontSize,
+          s.paddingTop,
+          s.borderTopLeftRadius,
+          s.borderTopRightRadius,
+        ];
+      });
+    expect(await read("paper")).toEqual(["0px", "12.6667px", "4px", "16px", "4px"]);
+    expect((await read("screen"))[3]).toBe("20px");
+    expect((await read("carded"))[3]).toBe("5px");
+    expect((await read("carded-paper")).slice(3)).toEqual(["4px", "4px"]);
+    await p.setViewport({ width: 1280, height: 800 });
+    expect((await read("paper"))[0]).toBe("0px");
+    await p.close();
+  },
+  limit(60_000),
+);
+
+// Size scales with the medium, shape never: every sample draws the same corner kind and border on
+// every scale and theme, and a brand corner is the medium's own, the card's.
+test(
+  "every element keeps one shape on every scale and theme",
+  async () => {
+    const p = await browser.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await open(p, pathToFileURL(file("shapes.html", page())).href);
+    const shapes = await p.$$eval("section", (sections) =>
+      sections.map((section) => {
+        const corners = (s: CSSStyleDeclaration) =>
+          [
+            parseFloat(s.borderTopLeftRadius),
+            parseFloat(s.borderTopRightRadius),
+            parseFloat(s.borderBottomRightRadius),
+            parseFloat(s.borderBottomLeftRadius),
+          ] as const;
+        const [card] = corners(
+          getComputedStyle(
+            browserDefined(
+              section.querySelector(
+                "[data-hw-tile='card'] > .hw-card, [data-hw-sample='card'] > .hw-card",
+              ),
+              "section card",
+            ),
+          ),
+        );
+        const profile = ([tl, tr, br, bl]: ReturnType<typeof corners>) => ({
+          oppositeCornersMatch: [tl, tr].join("/") === [br, bl].join("/"),
+          asymmetric: tl !== tr,
+          usesCardRadii: tl === card,
+          square: tl === 0,
+          pill: tl > 999,
+        });
+        return [...section.querySelectorAll("[data-hw-tile], [data-hw-sample]")].flatMap((tile) =>
+          [...tile.querySelectorAll("[class*='hw-']")].map((e, i) => {
+            const s = getComputedStyle(e);
+            const border = [
+              s.borderTopStyle,
+              s.borderRightStyle,
+              s.borderBottomStyle,
+              s.borderLeftStyle,
+            ].join(" ");
+            const name = [
+              tile.getAttribute("data-hw-tile"),
+              tile.getAttribute("data-hw-sample"),
+            ].join("");
+            const radii = corners(s);
+            return {
+              name,
+              i,
+              className: e.getAttribute("class"),
+              shape: profile(radii),
+              border,
+              radii,
+            };
+          }),
+        );
+      }),
+    );
+    await p.close();
+    const outline = (section: (typeof shapes)[number]) =>
+      section.map(({ radii: _radii, shape, ...info }) => ({
+        ...info,
+        square: shape.square,
+        pill: shape.pill,
+        asymmetric: shape.asymmetric,
+      }));
+    expect(shapes.map(outline)).toEqual(
+      Array<(typeof shapes)[number]>(8)
+        .fill(defined(shapes[0], "first scale shape profile"))
+        .map(outline),
+    );
+    const corners = shapes.flat();
+    expect(corners.filter(({ shape }) => !shape.oppositeCornersMatch)).toEqual([]);
+    const brandRatios = shapes.map((section) =>
+      section.filter(({ shape }) => shape.asymmetric).map(({ radii }) => radii[0] / radii[1]),
+    );
+    expect(brandRatios).toEqual(
+      Array<number[]>(8).fill(defined(brandRatios[0], "first scale corner ratios")),
+    );
+    const custom = corners.filter(({ shape }) => shape.asymmetric);
+    expect(custom.filter(({ shape }) => !shape.usesCardRadii)).toEqual([]);
+  },
+  limit(60_000),
+);
+
+// Typography's prose rules come in a later layer than the elements: its link weight and list
+// indent must lose to the prose block, and the same values written unlayered must turn it red.
+test(
+  "the prose block's links and lists hold against Typography's layer",
+  async () => {
+    const typography =
+      "@layer utilities { .prose :where(a) { color: #111; font-weight: 500 } .prose :where(ul, ol) { padding-inline-start: 1.625em } }";
+    const html = (css: string) =>
+      only(
+        `<style>${css}</style><div data-hw-tile="prose" data-hw-version="${own.version}">${defined(DEMOS.prose, "prose demo").replace('class="hw-prose"', 'class="prose hw-prose"')}</div>`,
+      );
+    const clean = await measurePage(browser, targetFile("prose-typography.html", html(typography)));
+    expect(clean.findings).toEqual([]);
+    for (const [drift, want] of [
+      [".prose.hw-prose a:not(.not-prose) { font-weight: 500 }", "a font-weight"],
+      [".prose.hw-prose ul:not(.not-prose) { padding-inline-start: 1.625em }", "ul padding-left"],
+      [".prose.hw-prose ol:not(.not-prose) { padding-inline-start: 1.625em }", "ol padding-left"],
+    ] as const) {
+      const r = await measurePage(browser, targetFile("prose-drift.html", html(drift)));
+      expect(
+        r.findings.map(
+          (f) => `${f.label.slice(f.label.lastIndexOf('" ') + 2).split(":")[0]} ${f.prop}`,
+        ),
+      ).toContain(want);
+    }
+  },
+  limit(60_000),
+);
+
+test(
+  "a keycap leaves a line of UI text as high as an inline keycap does, in the screen, dense and print scales",
+  async () => {
+    const p = await browser.newPage();
+    const text = (style = "") =>
+      `<p style="width:16rem;font:400 0.875rem/1.5 var(--font-sans)">Mit ${["/", "⌘", "K", "Esc"].map((k) => `<kbd class="hw-kbd"${style}>${k}</kbd>`).join(" ")} öffnen Suche und Befehle, schließen sie und springen zurück.</p>`;
+    const body = ["screen", "dense", "print"]
+      .map(
+        (scale) =>
+          `<div data-hw-scale="${scale}">${text()}${text(' style="display:inline"')}</div>`,
+      )
+      .join("");
+    await open(p, pathToFileURL(file("kbd-line.html", only(body, "", ["tokens/fonts.css"]))).href);
+    await p.evaluate(() => document.fonts.ready);
+    const lines = await p.evaluate(() =>
+      [...document.querySelectorAll("div")].map((d) =>
+        [...d.querySelectorAll("p")].map((q) => q.getBoundingClientRect().height),
+      ),
+    );
+    await p.close();
+    for (const [keycap, inline] of lines)
+      expect(keycap).toBe(defined(inline, "inline keycap height"));
+  },
+  limit(60_000),
+);
+
+// The cascade layers' order is declared by every brand file that opens one, so a surface loading
+// the elements before the text base still lets the element win over the heading's weight.
+test(
+  "a label on a heading keeps its weight whichever brand file loads first",
+  async () => {
+    const heading = `<div data-hw-tile="label" data-hw-version="${own.version}"><h2 class="hw-label">Kurs</h2></div>`;
+    // The label owns its weight, so a heading's 700 over the reference's 500 is a finding.
+    const measure = (name: string, sheets: readonly string[]) =>
+      measurePage(
+        browser,
+        targetFile(
+          name,
+          `<!doctype html><html><head>${sheets.map((f) => `<link rel="stylesheet" href="${brand(f)}">`).join("")}</head><body>${heading}</body></html>`,
+        ),
+      );
+    for (const [name, order] of [
+      [
+        "layers-elements-first.html",
+        ["generated/tokens.root.css", "elements/elements.css", "tokens/text-base.css"],
+      ],
+      [
+        "layers-label-first.html",
+        ["generated/tokens.root.css", "elements/label.css", "tokens/text-base.css"],
+      ],
+      [
+        "layers-base-first.html",
+        ["generated/tokens.root.css", "tokens/text-base.css", "elements/elements.css"],
+      ],
+    ] as const) {
+      const r = await measure(name, order);
+      expect([name, r.findings]).toEqual([name, []]);
+      expect(r.seen).toEqual(["label"]);
+    }
+  },
+  limit(60_000),
+);
+
+test(
+  "toasts stack at the bottom centre; on a phone data-place=top holds them at the top",
+  async () => {
+    const body = `<div class="hw-toasts" data-place="top"><div class="hw-toast"><span class="hw-toast-text">Gespeichert</span></div></div>`;
+    const url = pathToFileURL(file("toasts.html", only(body))).href;
+    const where = async (width: number) => {
+      const p = await browser.newPage();
+      await p.setViewport({ width, height: 800 });
+      await open(p, url);
+      const r = await p.$eval(".hw-toast", (t) => {
+        const { left, top, bottom, width } = t.getBoundingClientRect();
+        return { left, top, bottom, width };
+      });
+      await p.close();
+      return r;
+    };
+    const wide = await where(1280);
+    expect(Math.abs(wide.left + wide.width / 2 - 640)).toBeLessThan(1);
+    expect(wide.bottom).toBeGreaterThan(700);
+    expect(wide.width).toBeLessThan(200);
+    expect((await where(390)).top).toBeLessThan(100);
+  },
+  limit(30_000),
+);
+
+// Markdown rendered into a card: its top-level running text takes the measure in its own em, a
+// list in a list item, a block holding code or a table, a heading and a utility keep their own.
+test(
+  "hw-measure gives a container's running text the measure and nothing else",
+  async () => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
+    const body = `<style>@layer utilities { .max-w-none { max-width: none } }</style><div class="hw-measure" style="font-size:16px"><h2>H</h2><p>P</p><p style="font-size:12px">Small</p><ul><li>U<ol><li>N</li></ol></li></ul><ol><li>O</li></ol><dl><dt>T</dt><dd>D</dd></dl><blockquote>Q</blockquote><blockquote class="hw-quote">Q</blockquote><ul><li><pre>code</pre></li></ul><blockquote><table><tr><td>T</td></tr></table></blockquote><p class="max-w-none">Own</p><div><p>Nested</p></div></div>`;
+    await page.goto(pathToFileURL(file("measure.html", only(body))).href);
+    const widths = await page.$$eval(".hw-measure *:is(h2, p, ul, ol, dl, blockquote)", (els) =>
+      els.map((el) => `${el.tagName} ${getComputedStyle(el).maxWidth}`),
+    );
+    expect(widths).toEqual([
+      "H2 none",
+      "P 528px",
+      "P 396px",
+      "UL 528px",
+      "OL none",
+      "OL 528px",
+      "DL 528px",
+      "BLOCKQUOTE 528px",
+      "BLOCKQUOTE 528px",
+      "UL none",
+      "BLOCKQUOTE none",
+      "P none",
+      "P none",
+    ]);
+    const h2 = await page.$eval(".hw-measure h2", (el) => getComputedStyle(el).fontSize);
+    expect(h2).toBe("24px");
+    await page.close();
+  },
+  limit(60_000),
+);
+
+// A list holding a code block, a table or a picture in one item keeps the measure in the others:
+// each ends where an item of the same list without one ends. Border-box, as under Tailwind.
+test(
+  "one wide list item leaves its siblings at the measure",
+  async () => {
+    const p = await browser.newPage();
+    await p.setViewport({ width: 1440, height: 900 });
+    const lists = ["ul", "ol"]
+      .map(
+        (l) =>
+          `<${l}><li>One</li><li>Two</li></${l}><${l}><li>One</li><li><pre>code</pre></li><li>Four</li></${l}>`,
+      )
+      .join("");
+    const body = `<style>* { box-sizing: border-box } body { margin: 0 } ul { padding: 0 }</style><div class="prose hw-prose" style="font-size:16px">${lists}</div><div class="hw-measure" style="font-size:16px;width:768px">${lists}</div>`;
+    await open(p, pathToFileURL(file("wide-item.html", only(body))).href);
+    const rights = await p.$$eval(":is(.hw-prose, .hw-measure) > *", (lists) =>
+      lists.map((l) => [...l.children].map((li) => Math.round(li.getBoundingClientRect().right))),
+    );
+    await p.close();
+    const [ul, wideUl, ol, wideOl, mUl, mWideUl] = rights;
+    const firstUl = defined(ul?.[0], "first prose unordered item edge");
+    const firstOl = defined(ol?.[0], "first prose ordered item edge");
+    const firstMeasureUl = defined(mUl?.[0], "first measure unordered item edge");
+    expect(wideUl).toEqual([firstUl, 768, firstUl]);
+    expect(wideOl).toEqual([firstOl, 768, firstOl]);
+    expect(firstUl).toBe(528);
+    expect(mWideUl).toEqual([firstMeasureUl, 768, firstMeasureUl]);
+  },
+  limit(60_000),
+);
+
+// A priority's figures are tabular, so a column of P0 to P4 pills holds one width.
+test(
+  "the priority pills are one width",
+  async () => {
+    const p = await browser.newPage();
+    const body = [0, 1, 2, 3, 4]
+      .map((n) => `<span class="hw-pill" data-priority="${n}">P${n}</span>`)
+      .join(" ");
+    await open(p, pathToFileURL(file("priority.html", only(body, "", ["tokens/fonts.css"]))).href);
+    await p.evaluate(() => document.fonts.ready);
+    const widths = await p.$$eval(".hw-pill", (els) =>
+      els.map((el) => el.getBoundingClientRect().width),
+    );
+    await p.close();
+    expect(new Set(widths).size).toBe(1);
+  },
+  limit(60_000),
+);
+
+test("a scroll-driven animation survives a minifier without browser targets: longhands only", () => {
+  for (const f of ["generated/elements.css", "expert/header.css"]) {
+    const code = readFileSync(join(ROOT, f));
+    const out = transform({ filename: f, code, minify: true }).code.toString();
+    expect(out).toContain("animation-timeline:");
+    // The shorthand cannot set a timeline: Chrome drops the whole declaration.
+    expect([...out.matchAll(/animation:[^;}]*(scroll|view)\(/g)]).toEqual([]);
+  }
+});
