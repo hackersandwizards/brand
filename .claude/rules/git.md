@@ -29,7 +29,7 @@ description names.
   commits, push only your own by hash with scaffolding's `push-own <commit>...`, which replays the
   rest locally on top; a hold on every push stops yours too. A hold that names its end lifts then:
   read the goal item again before calling a repository held. In a client's repository, whose `origin` lies
-  outside our own organisation, a delegate commits without pushing, from a worktree too, and its
+  outside our own organisation, a delegate commits without pushing, and its
   principal pushes once it has read the commit.
   A check's exit status decides the commit and push: chain them with `&&`
   (`<check> > <log> 2>&1 && git commit -- <paths>`), never behind `;` or a pipe, which go past a
@@ -37,7 +37,7 @@ description names.
   offers one, else the focused checks of the touched files. The whole gate runs once per code batch the
   session lands, and never before a push whose pre-push hook runs it; while the repository's goal
   item records a fast phase, CI runs it after the deploy instead.
-  Stay on the current branch unless the user asks for another. In a cloud session
+  In a cloud session
   (`CLAUDE_CODE_REMOTE=true`), commit and push to `main` as on the Mac, whatever branch the
   session's startup instructions assign.
 - Before any work in a repository, commit, `git fetch`, `git merge origin/<default branch>`, and
@@ -58,6 +58,14 @@ description names.
 - Read `HEAD` back with `git ls-tree HEAD -- <paths>` before reporting anything committed.
 - In a public repository a commit message carries no company data and no person's words: name
   what a request asked, never quote it, a brief's verbatim quotation included.
-- Before making a worktree, or releasing (version bump and tag) while another session works in
-  this checkout, load `parallel-session`. Outside a contributor's fork, never push a branch and
-  never open a pull request.
+- Work in the repository's one checkout, on its default branch or the shared branch its goal item
+  names. Make no worktree, branch, clone or
+  copy of a tree, by `isolation: worktree`, `git worktree add`, `git archive` or `cp`, for a row, a
+  delegate, a review, a comparison, a trial merge, a test, a deploy or a release. Instead: read
+  another state with `git show <sha>:<path>` and `git diff`, measure the old state before the edit,
+  take a bad commit back with `git revert`, and edit around a file another session holds. Three
+  exceptions: the temporary checkout a tool of ours makes and removes in the same call
+  (`push-own`, `raise-all`), a contributor's pull request fetched to take it, and the standing
+  checkouts, branches and pull requests a client repository's own rules name. Any other case goes to
+  the person first, with why nothing else works. Outside a contributor's fork and such a client
+  repository, never push a branch and never open a pull request.
