@@ -760,26 +760,28 @@ test(
 
 // A wide player grows past the height it is given rather than scroll or cut its own parts: the page
 // scrolls. In full screen there is no page, so there the player scrolls.
-test.each([
-  "",
-  "--hw-player-height: 200px",
-  "--hw-player-height: 320px",
-  "--hw-player-height: 400px",
-  "--hw-player-height: 760px",
-])(
-  "a wide player shows every part and the whole seek preview at %j",
-  async (height) => {
+test.each(
+  [896, 1440].flatMap((width) =>
+    ["initial", "200px", "320px", "360px", "400px", "440px", "480px", "520px", "760px"].map(
+      (height) => [width, height] as const,
+    ),
+  ),
+)(
+  "a player %i px wide shows every part and the whole seek preview at the height %j",
+  async (width, height) => {
     const context = await browser.createBrowserContext();
     const p = await context.newPage();
     await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
     await p.setViewport({ width: 1500, height: 900 });
     const html = player({ preview: true, open: ["transcript"] }).replace(
       'class="hw-player"',
-      `class="hw-player" style="width: 896px; ${height}"`,
+      `class="hw-player" style="width: ${width}px; --hw-player-height: ${height}"`,
     );
     const page = file(
       "wide-player.html",
-      only(`<div data-hw-scale="dense" data-hw-type="regular">${html}</div>`),
+      only(
+        `<style>.hw-player-panel nav { min-height: 1000px }</style><div data-hw-scale="dense" data-hw-type="regular">${html}</div>`,
+      ),
     );
     await open(p, pathToFileURL(page).href);
     const layout = await p.$eval(".hw-player", (player) => {
@@ -789,7 +791,7 @@ test.each([
       const box = player.getBoundingClientRect();
       const panel = part(".hw-player-panel:not([hidden])");
       return {
-        outside: [...player.querySelectorAll(".hw-range-tip, .hw-player-main > *")]
+        outside: [...player.querySelectorAll(".hw-range-tip, .hw-range, .hw-player-main > *")]
           .filter((el) => {
             const { top, bottom } = el.getBoundingClientRect();
             return Math.min(top - box.top, box.bottom - bottom) < 0;
@@ -831,6 +833,23 @@ test(
     );
     expect(slides[0]).toBeGreaterThan(1000);
     expect(slides[1]).toBeGreaterThan(1000);
+    const overflow = await p.$$eval(".hw-player-main", (all) =>
+      all.map((main) => main.scrollHeight - main.clientHeight),
+    );
+    expect(overflow).toEqual([0, 0]);
+    await context.close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a hidden player stays hidden",
+  async () => {
+    const context = await browser.createBrowserContext();
+    const p = await context.newPage();
+    const html = player().replace('class="hw-player"', 'class="hw-player" hidden');
+    await open(p, pathToFileURL(file("hidden-player.html", only(html))).href);
+    expect(await p.$eval(".hw-player", (player) => getComputedStyle(player).display)).toBe("none");
     await context.close();
   },
   limit(30_000),
@@ -872,6 +891,8 @@ test.each([240, 900])(
     });
     expect(last.below).toBe(false);
     expect(await height()).toBeGreaterThanOrEqual(last.screen);
+    const least = await p.$eval(".hw-player-body", (body) => getComputedStyle(body).minHeight);
+    expect(least).toBe(`${last.screen}px`);
     await context.close();
   },
   limit(30_000),

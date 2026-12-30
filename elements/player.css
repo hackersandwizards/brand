@@ -50,10 +50,12 @@
     /* Two lines at 1.45 and the padding. */
     --_hw-caption: calc(2.9 * var(--type-body-size) + 1.5rem);
     container: hw-player / inline-size;
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
     color: var(--_hw-text);
     background: var(--_hw-ground);
+  }
+  .hw-player:not([hidden]) {
+    display: grid;
   }
   /* No page scrolls behind it there. */
   .hw-player:fullscreen {
