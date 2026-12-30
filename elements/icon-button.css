@@ -7,14 +7,15 @@
    red. A toggle (aria-pressed) draws its pressed state in the chosen fill (elements/chosen.css).
    data-variant="quiet" is a control in a dense toolbar or row: no fill at rest, the icon in ink at
    70 %, the 7 % fill on hover. Beside quiet controls data-on="picture" marks the row's one main
-   action (play). A number inside the icon (10 in a circling arrow) is an svg <text> at its middle,
-   the icon two fifths larger so the number reads. data-text is a control that shows a word: a short
-   value that is its own icon (a speed, 1.25×), or an icon with its name beside it where the icon
-   alone leaves a question (Captions, Contents). It is a pill as tall as the circle, filled at 7 %
-   at rest when quiet too, since a bare word reads as text, and wide enough that a value's change
-   moves nothing. Quiet and pressed, where several can be on at once (captions, a side panel), it
-   takes the accent on its wash, as the navigation list's current item does, so the row stays calm.
-   Disabled it stands at half opacity, as the button does.
+   action (play). data-number is an icon with a number in it (10 in a circling arrow), an svg <text>
+   at its middle: the icon stands two fifths larger so the number reads. data-text is a control that
+   shows a word: a short value that is its own icon (a speed, 1.25×), or an icon with its name
+   beside it where the icon alone leaves a question (Captions, Contents). It is a pill as tall as
+   the circle, filled at 7 % at rest when quiet too, since a bare word reads as text, and wide
+   enough that a value's change moves nothing. Quiet and pressed, where several can be on at once
+   (captions, a side panel), it takes the accent on its wash, as the navigation list's current item
+   does, so the row stays calm. Disabled (:disabled or aria-disabled="true") it stands at half
+   opacity with no hover change, as the button does.
 
    Settings:
      --hw-control-size  the circle's diameter
@@ -48,11 +49,11 @@
     width: var(--hw-control-icon, 20px);
     height: var(--hw-control-icon, 20px);
   }
-  .hw-icon-button > svg:has(> text) {
+  .hw-icon-button[data-number] > svg {
     width: calc(var(--hw-control-icon, 20px) * 1.4);
     height: calc(var(--hw-control-icon, 20px) * 1.4);
   }
-  .hw-icon-button > svg > text {
+  .hw-icon-button[data-number] text {
     font: 700 8.5px var(--font-sans);
     text-anchor: middle;
     fill: currentColor;
@@ -67,35 +68,43 @@
     white-space: nowrap;
   }
   .hw-icon-button[data-text]:not(:has(> svg)) {
-    min-width: calc(var(--hw-control-size, 44px) * 1.7);
+    min-width: calc(5ch + 1.25rem);
   }
-  .hw-icon-button:is(:hover, [data-hw-hover]) {
+  .hw-icon-button:is(:hover, [data-hw-hover]):not(:where(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--color-ink) 15%, transparent);
   }
   .hw-icon-button[data-on="picture"] {
     color: var(--hw-on-fill, var(--color-white));
     background: var(--color-teal);
   }
-  .hw-icon-button[data-on="picture"]:is(:hover, [data-hw-hover]) {
+  .hw-icon-button[data-on="picture"]:is(:hover, [data-hw-hover]):not(
+      :where(:disabled, [aria-disabled="true"])
+    ) {
     background: var(--color-teal-dark);
   }
   .hw-icon-button[data-variant="quiet"] {
     color: color-mix(in srgb, var(--color-ink) 70%, transparent);
     background: transparent;
   }
-  .hw-icon-button[data-variant="quiet"]:is(:hover, [data-hw-hover]) {
+  .hw-icon-button[data-variant="quiet"]:is(:hover, [data-hw-hover]):not(
+      :where(:disabled, [aria-disabled="true"])
+    ) {
     color: var(--color-ink);
     background: color-mix(in srgb, var(--color-ink) 7%, transparent);
   }
   .hw-icon-button[aria-pressed="true"],
-  .hw-icon-button[aria-pressed="true"]:is(:hover, [data-hw-hover]) {
+  .hw-icon-button[aria-pressed="true"]:is(:hover, [data-hw-hover]):not(
+      :where(:disabled, [aria-disabled="true"])
+    ) {
     color: var(--_hw-on-chosen);
     background: var(--_hw-chosen);
   }
   .hw-icon-button[data-variant="quiet"][data-text] {
     background: color-mix(in srgb, var(--color-ink) 7%, transparent);
   }
-  .hw-icon-button[data-variant="quiet"][data-text]:is(:hover, [data-hw-hover]) {
+  .hw-icon-button[data-variant="quiet"][data-text]:is(:hover, [data-hw-hover]):not(
+      :where(:disabled, [aria-disabled="true"])
+    ) {
     background: color-mix(in srgb, var(--color-ink) 15%, transparent);
   }
   .hw-icon-button[data-variant="quiet"][data-text][aria-pressed="true"] {
@@ -105,14 +114,19 @@
   .hw-icon-button[data-variant="quiet"][data-text][aria-pressed="true"]:is(
       :hover,
       [data-hw-hover]
-    ) {
+    ):not(:where(:disabled, [aria-disabled="true"])) {
     background: color-mix(in srgb, var(--color-teal) 25%, transparent);
   }
-  .hw-icon-button:disabled {
+  .hw-icon-button:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .hw-icon-button[data-tone="danger"]:is(:hover, [data-hw-hover], :focus-visible, [data-hw-focus]) {
+  .hw-icon-button[data-tone="danger"]:is(
+      :hover,
+      [data-hw-hover],
+      :focus-visible,
+      [data-hw-focus]
+    ):not(:where(:disabled, [aria-disabled="true"])) {
     --_hw-danger: color-mix(in srgb, var(--color-red) 70%, var(--color-ink));
     color: var(--_hw-danger);
     background: color-mix(in srgb, var(--_hw-danger) 15%, transparent);
@@ -129,27 +143,35 @@
       color: var(--color-white);
       background: var(--white-line);
     }
-    .hw-icon-button:not([data-on="picture"]):is(:hover, [data-hw-hover]) {
+    .hw-icon-button:not([data-on="picture"]):is(:hover, [data-hw-hover]):not(
+        :where(:disabled, [aria-disabled="true"])
+      ) {
       background: color-mix(in srgb, white 25%, transparent);
     }
     .hw-icon-button[data-variant="quiet"] {
       color: color-mix(in srgb, var(--color-night-ink) 70%, transparent);
       background: transparent;
     }
-    .hw-icon-button[data-variant="quiet"]:is(:hover, [data-hw-hover]) {
+    .hw-icon-button[data-variant="quiet"]:is(:hover, [data-hw-hover]):not(
+        :where(:disabled, [aria-disabled="true"])
+      ) {
       color: var(--color-night-ink);
       background: var(--white-line);
     }
     /* The night rules above outrank the day toggle, so it stands here again. */
     .hw-icon-button[aria-pressed="true"],
-    .hw-icon-button[aria-pressed="true"]:is(:hover, [data-hw-hover]) {
+    .hw-icon-button[aria-pressed="true"]:is(:hover, [data-hw-hover]):not(
+        :where(:disabled, [aria-disabled="true"])
+      ) {
       color: var(--_hw-on-chosen);
       background: var(--_hw-chosen);
     }
     .hw-icon-button[data-variant="quiet"][data-text] {
       background: var(--white-line);
     }
-    .hw-icon-button[data-variant="quiet"][data-text]:is(:hover, [data-hw-hover]) {
+    .hw-icon-button[data-variant="quiet"][data-text]:is(:hover, [data-hw-hover]):not(
+        :where(:disabled, [aria-disabled="true"])
+      ) {
       background: color-mix(in srgb, white 25%, transparent);
     }
     .hw-icon-button[data-variant="quiet"][data-text][aria-pressed="true"] {
@@ -159,7 +181,7 @@
     .hw-icon-button[data-variant="quiet"][data-text][aria-pressed="true"]:is(
         :hover,
         [data-hw-hover]
-      ) {
+      ):not(:where(:disabled, [aria-disabled="true"])) {
       color: var(--color-night-ink);
       background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
@@ -168,7 +190,7 @@
         [data-hw-hover],
         :focus-visible,
         [data-hw-focus]
-      ) {
+      ):not(:where(:disabled, [aria-disabled="true"])) {
       --_hw-danger: var(--color-red-night);
       color: var(--_hw-danger);
       background: color-mix(in srgb, var(--_hw-danger) 15%, transparent);

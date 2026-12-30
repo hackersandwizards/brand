@@ -1,0 +1,10 @@
+/* The tick: one drawing for what is chosen or done in a list, a menu's checked item (hw-menu-item)
+   and an entry already seen (hw-nav-mark). Each of those files imports this one and masks its own
+   colour with --_hw-tick, at its own size. */
+
+@layer properties, theme, base, components, utilities;
+@layer components {
+  :is(.hw-menu-item, .hw-nav-mark) {
+    --_hw-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+}

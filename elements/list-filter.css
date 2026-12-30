@@ -15,6 +15,7 @@
    between rows of a fractional height leaves a 1 px seam or hides a hairline. */
 
 @layer properties, theme, base, components, utilities;
+@import "./highlight.css";
 @layer components {
   .hw-list-filter > form {
     display: flex;
@@ -75,11 +76,6 @@
   .hw-list-filter [hidden] {
     display: none;
   }
-  .hw-list-filter mark {
-    border-radius: var(--radius-sm);
-    color: inherit;
-    background: color-mix(in srgb, var(--color-teal) 20%, transparent);
-  }
   .hw-list-filter [data-filter-toggle] {
     display: none;
   }
@@ -126,9 +122,6 @@
     .hw-list-filter-status,
     .hw-list-filter [data-filter-empty] {
       color: var(--color-night-muted);
-    }
-    .hw-list-filter mark {
-      background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
   }
 }

@@ -3,9 +3,9 @@
    hover; the current page (aria-current="page", or "true" on a section holding it) in the accent
    on its 7 % tint, weight 500; a section whose list holds the current page marks itself in the full
    foreground at weight 500, without the tint, so one item alone carries the fill. The focus ring
-   sits inside each item, so a scrolling list never clips it. A <button> without a class (a More
-   that opens a menu, a place to jump to) takes an item's measures and states, as tall as the touch
-   target on a touch screen: the hover fill while
+   sits inside each item, so a scrolling list never clips it. On a touch screen every item, a
+   branch's summary included, stands as tall as the touch target. A <button> without a class (a More
+   that opens a menu, a place to jump to) takes an item's measures and states: the hover fill while
    aria-expanded="true", the current page's while aria-current="true" (its menu holds that page).
    hw-nav-count is an item's count, at the end of its row in the foreground's 70 %, tabular
    figures, never broken or shrunk: a long name wraps beside it; hw-nav-group is a group's caption,
@@ -15,7 +15,7 @@
    reader has finished (a slide seen, a lesson done), beside an hw-sr-only word that says so.
    data-variant="lines" is a list of running text to jump into (a transcript): the item keeps its
    weight when current, so no line breaks anew, and stands further from the next; a <mark> in it is
-   a search hit (list-filter.css).
+   a search hit (highlight.css), in the full foreground.
    A nested list sits under its parent behind a guide line, up to four levels; a branch is a
    <details class="hw-disclosure"> whose <summary> takes the item's measures. A <nav>, links and
    lists, never role="tree". On night the expert set's night roles.
@@ -30,6 +30,8 @@
      --hw-corner-sm the item's corner */
 
 @layer properties, theme, base, components, utilities;
+@import "./highlight.css";
+@import "./tick.css";
 @layer components {
   .hw-nav {
     --hw-markers: off;
@@ -56,6 +58,8 @@
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
+    box-sizing: border-box;
+    min-height: var(--hw-touch-floor, 0);
     border-radius: var(--hw-corner-sm, var(--radius-sm));
     padding: var(--hw-nav-pad, 0.25rem 0.5rem);
     overflow-wrap: anywhere;
@@ -70,8 +74,6 @@
   }
   .hw-nav button:not([class]) {
     align-items: center;
-    box-sizing: border-box;
-    min-height: var(--hw-touch-floor, 0);
     border: 0;
     font: inherit;
     text-align: start;
@@ -128,8 +130,7 @@
   }
   .hw-nav-mark[data-state="done"] {
     background: var(--_hw-mark);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-      center / 1em no-repeat;
+    mask: var(--_hw-tick) center / 1em no-repeat;
   }
   .hw-nav[data-variant="lines"] :is(ul, ol) {
     gap: 0.25rem;
@@ -142,10 +143,15 @@
     :is(a, button:not([class]))[aria-current]:not([aria-current="false"]) {
     font-weight: inherit;
   }
-  .hw-nav mark {
-    border-radius: var(--radius-sm);
+  .hw-nav[data-variant="lines"] mark {
     color: var(--color-ink);
-    background: color-mix(in srgb, var(--color-teal) 20%, transparent);
+  }
+  /* A row at the touch floor is taller than its line, which stands in its middle. */
+  @media (any-pointer: coarse) {
+    .hw-nav :is(a, summary, button:not([class])) {
+      align-content: center;
+      align-items: center;
+    }
   }
   .hw-nav-group:first-child {
     margin-top: 0;
@@ -180,9 +186,8 @@
     .hw-nav-mark {
       --_hw-mark: var(--color-teal-night);
     }
-    .hw-nav mark {
+    .hw-nav[data-variant="lines"] mark {
       color: var(--color-night-ink);
-      background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
     .hw-nav :is(a, button:not([class]))[aria-current]:not([aria-current="false"]) {
       color: var(--color-teal-night);

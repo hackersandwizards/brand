@@ -126,6 +126,12 @@ test(
         ),
       ]);
     expect(await read()).toEqual(["60%", null, 100, 50, 0]);
+    const gaps = await p.$$eval(".hw-range-part", (parts) => {
+      const boxes = parts.map((part) => part.getBoundingClientRect());
+      const rights = boxes.map((box) => box.right);
+      return boxes.slice(1).map((box) => Math.round(box.left - Number(rights.shift())));
+    });
+    expect(gaps).toEqual([4, 4]);
     await p.focus("input");
     await p.keyboard.press("End");
     expect(await read()).toEqual(["100%", null, 100, 100, 100]);

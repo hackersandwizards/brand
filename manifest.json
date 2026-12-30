@@ -358,7 +358,7 @@
     },
     {
       "path": "elements/elements.css",
-      "sha256": "eafa484d9af46db963a920ae10de545f7f0137691a6e6acb7f95aa2747a2d98d"
+      "sha256": "bbb2e701926e2fc34094133f6fe46f5bbc42085b30c2b21bf3d1e44a43278e42"
     },
     {
       "path": "elements/focus.css",
@@ -366,7 +366,7 @@
     },
     {
       "path": "elements/icon-button.css",
-      "sha256": "a58801599e2db8f1b2e162e546c763ac7c1413391eea62cdf96fea93c02f80e6"
+      "sha256": "43bf34d06427f11eb654d014b9c2b30da4d4f8f500b3ab66bc1358e745a11c25"
     },
     {
       "path": "elements/label.css",
@@ -450,7 +450,7 @@
     },
     {
       "path": "elements/range.css",
-      "sha256": "15d44b279323e3099c9f4e2d99840a8ae56f1261f01e71afc91f39bb4f0b4a29"
+      "sha256": "848238de0f31650fc60ff55c497f5a5e47eb6545e7970d0ea6119262f8fadd96"
     },
     {
       "path": "elements/error-summary.css",
@@ -538,11 +538,11 @@
     },
     {
       "path": "elements/nav.css",
-      "sha256": "e68ceb3c6313288ee00de3297835db3cda0dc1fae971fb7326defae8134f08f5"
+      "sha256": "3045d6593d6c37824926013b5aa9663d2a20bf623f3255fdb7837c0b83eb81f6"
     },
     {
       "path": "elements/list-filter.css",
-      "sha256": "eb51674f5c97eb2bd5dd14e92b9c128e4f0a9456934dccdedd5c0f7aa40f985e"
+      "sha256": "e3f4e6082134a13c2e78963af1d6fd29172eb5c6f3b7d730bfd6b42029c3fa48"
     },
     {
       "path": "elements/list-filter.ts",
@@ -626,7 +626,7 @@
     },
     {
       "path": "elements/player.css",
-      "sha256": "2d49c7933ef26f8573950e811cf828043ccbd3619ab2a6e2cc60e040357e3118"
+      "sha256": "e63ca9fafd45c71e16be5de540909020de9c5ef8d29e50ada2d96746f81a3a9c"
     },
     {
       "path": "elements/command.css",
@@ -646,7 +646,7 @@
     },
     {
       "path": "elements/menu.css",
-      "sha256": "45d28a8f52141c05ea6bf0c23392dd550f7e9c4cd214154e97816c5a12ff1004"
+      "sha256": "2d4a9645cd0e5f25303541933847f465cf2cacbcbde1791c90db9029eb52832a"
     },
     {
       "path": "elements/pagination.css",
@@ -691,6 +691,14 @@
     {
       "path": "elements/chosen.css",
       "sha256": "c2bede76f2833a919615da9e3410b23f6f7e9585f98757b2231cd5e6770aea91"
+    },
+    {
+      "path": "elements/highlight.css",
+      "sha256": "fc720036d96ee5378979738a2bacb2aac4d1d7cd0e390eae89979236625e8a58"
+    },
+    {
+      "path": "elements/tick.css",
+      "sha256": "490279deecd2b4ba41ff1cb42857abc8d4aecbe357922505a62979ce186ae9ad"
     },
     {
       "path": "elements/sr-only.css",

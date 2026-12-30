@@ -8,3 +8,4 @@ export const TranscriptNight = { args: { open: ["contents", "transcript"], night
 export const SeekPreview = { args: { open: [], preview: true } };
 export const Ended = { args: { ended: true } };
 export const TranscriptAlone = { args: { open: ["transcript"] } };
+export const Muted = { args: { sound: "unmute" } };

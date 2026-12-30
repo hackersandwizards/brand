@@ -131,9 +131,13 @@
   .hw-range-parts > .hw-range-tip {
     position: absolute;
     bottom: 100%;
-    left: clamp(6rem, 0.625em + (100% - 1.25em) * var(--hw-range-at, 0) / 100, 100% - 6rem);
+    left: clamp(
+      min(6rem, 50%),
+      0.625em + (100% - 1.25em) * var(--hw-range-at, 0) / 100,
+      100% - min(6rem, 50%)
+    );
     z-index: 1;
-    width: 12rem;
+    width: min(12rem, 100%);
     translate: -50% 0;
     pointer-events: none;
   }

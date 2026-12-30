@@ -23,6 +23,7 @@
      --hw-muted               the muted grey, where a surface's --color-muted means something else */
 
 @layer properties, theme, base, components, utilities;
+@import "./tick.css";
 @layer components {
   .hw-menu {
     --_hw-ground: var(--background, var(--color-white));
@@ -87,8 +88,7 @@
     height: 1em;
     background: currentColor;
     content: "";
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-      center / contain no-repeat;
+    mask: var(--_hw-tick) center / contain no-repeat;
   }
   .hw-menu-sub {
     color: var(--_hw-quiet);

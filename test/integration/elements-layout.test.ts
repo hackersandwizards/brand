@@ -574,8 +574,8 @@ test(
       return got;
     };
     const wide = { beside: true, under: false, outside: [] };
-    expect(await layout("width: 1440px; height: 760px")).toEqual({ ...wide, slide: [800, 450] });
-    expect(await layout("width: 896px; height: 760px")).toEqual({ ...wide, slide: [256, 144] });
+    expect(await layout("width: 1440px; height: 760px")).toEqual({ ...wide, slide: [848, 477] });
+    expect(await layout("width: 896px; height: 760px")).toEqual({ ...wide, slide: [304, 171] });
     expect((await layout("width: 896px; height: 760px", "screen")).outside).toEqual([]);
     expect(await layout("width: 390px")).toEqual({
       slide: [390, 219],
@@ -587,38 +587,73 @@ test(
   limit(60_000),
 );
 
-// The end card scrolls inside a short slide rather than losing its buttons, and the wide player
-// keeps its controls within the height it is given.
+// However short the player, the end card and the controls can be scrolled to, down to the last
+// button of each.
 test(
-  "a short player keeps its end card reachable and its controls inside",
+  "a short player keeps every button of its end card and controls reachable",
+  async () => {
+    const hidden = async (height: number, ended: boolean) => {
+      const p = await browser.newPage();
+      await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+      await p.setViewport({ width: 1000, height: 900 });
+      const html = player({ ended, open: ["transcript"] }).replace(
+        'class="hw-player"',
+        `class="hw-player" style="height: ${height}px; width: 896px"`,
+      );
+      const page = file(
+        `short-player-${height}.html`,
+        only(`<div data-hw-scale="dense" data-hw-type="regular">${html}</div>`),
+      );
+      await open(p, pathToFileURL(page).href);
+      const out = await p.$eval(".hw-player", (player) => {
+        const box = player.getBoundingClientRect();
+        const buttons = player.querySelectorAll(
+          ".hw-player-end button, .hw-player-controls button:not([role])",
+        );
+        return [...buttons]
+          .filter((button) => {
+            button.scrollIntoView({ block: "nearest" });
+            const { left, right, top, bottom } = button.getBoundingClientRect();
+            const seen = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+            const room = Math.min(top - box.top, box.bottom - bottom);
+            return [button.contains(seen), room >= -1].includes(false);
+          })
+          .map((button) => button.outerHTML);
+      });
+      await p.close();
+      return out;
+    };
+    expect(await hidden(400, true)).toEqual([]);
+    expect(await hidden(320, false)).toEqual([]);
+  },
+  limit(30_000),
+);
+
+// Slide and controls stay in view only where the page asks for it (data-sticky): in a low scrolling
+// pane they would cover the list for good.
+test(
+  "a narrow player in a low scrolling pane leaves its list in view",
   async () => {
     const p = await browser.newPage();
     await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
-    await p.setViewport({ width: 1000, height: 420 });
-    await open(
-      p,
-      pathToFileURL(
-        file(
-          "short-player.html",
-          only(
-            `<div data-hw-scale="dense" style="height: 400px; width: 960px">${player({ ended: true }).replace('class="hw-player"', 'class="hw-player" style="height: 100%"')}</div>`,
-          ),
-        ),
-      ).href,
+    await p.setViewport({ width: 1000, height: 900 });
+    const sticky = player({ open: ["transcript"] });
+    const pane = (html: string, height: number) =>
+      `<div class="pane" data-hw-scale="dense" style="height: ${height}px; width: 390px; overflow: auto">${html}</div>`;
+    const page = file(
+      "sticky-player.html",
+      only(pane(sticky.replace(" data-sticky", ""), 400) + pane(sticky, 700)),
     );
-    const { card, button, bar, end } = await p.$eval(".hw-player", (player) => {
-      player.querySelector(".hw-player-end button")?.scrollIntoView({ block: "nearest" });
-      const bottom = (q: string) =>
-        Math.round(browserDefined(player.querySelector(q), q).getBoundingClientRect().bottom);
-      return {
-        card: bottom(".hw-player-slide"),
-        button: bottom(".hw-player-end button"),
-        bar: bottom(".hw-player-bar"),
-        end: Math.round(player.getBoundingClientRect().bottom),
-      };
-    });
-    expect(button).toBeLessThanOrEqual(card);
-    expect(bar).toBeLessThanOrEqual(end);
+    await open(p, pathToFileURL(page).href);
+    const covered = await p.$$eval(".pane", (panes) =>
+      panes.map((pane) => {
+        pane.scrollIntoView();
+        pane.scrollTop = pane.scrollHeight;
+        const main = browserDefined(pane.querySelector(".hw-player-main"), "main part");
+        return main.getBoundingClientRect().bottom > pane.getBoundingClientRect().top;
+      }),
+    );
+    expect(covered).toEqual([false, true]);
     await p.close();
   },
   limit(30_000),
@@ -654,18 +689,93 @@ test(
   limit(30_000),
 );
 
-// A narrow player stretches its worded controls across their row, which is no drift.
+// A narrow player stretches its worded controls across their row, which is no drift; a width set on
+// one is.
 test(
-  "a player in a narrow column passes the element check",
+  "the element check passes a stretched worded control and reports one with a width of its own",
   async () => {
-    const r = await measurePage(
-      browser,
-      targetFile(
-        "narrow-player.html",
-        only(`<div data-hw-scale="dense" style="width: 390px">${player()}</div>`),
-      ),
+    const narrow = (html: string) =>
+      measurePage(
+        browser,
+        targetFile(
+          "narrow-player.html",
+          only(`<div data-hw-scale="dense" style="width: 390px">${html}</div>`),
+        ),
+      );
+    expect((await narrow(player())).findings).toEqual([]);
+    const drifted = await narrow(
+      '<button type="button" class="hw-icon-button" data-text style="width: 20px">Transcript</button>',
     );
-    expect(r.findings).toEqual([]);
+    expect(drifted.findings).toMatchObject([
+      { element: "icon-button", prop: "width", got: "20px", want: "auto" },
+    ]);
   },
   limit(60_000),
+);
+
+// What the icon button and the navigation list draw for the player reaches no markup that does not
+// ask for it.
+test(
+  "a number in an icon and a marked word keep their look unless the element is told",
+  async () => {
+    const p = await browser.newPage();
+    const icon = '<svg viewBox="0 0 24 24"><text x="12" y="15">10</text></svg>';
+    const page = file(
+      "opt-in.html",
+      only(
+        `<button class="hw-icon-button" aria-label="A">${icon}</button><button class="hw-icon-button" data-number aria-label="B">${icon}</button><mark>x</mark><nav class="hw-nav"><a href="#"><mark>x</mark></a></nav><nav class="hw-nav" data-variant="lines"><a href="#"><mark>x</mark></a></nav>`,
+      ),
+    );
+    await open(p, pathToFileURL(page).href);
+    expect(
+      await p.$$eval("svg", (icons) => icons.map((icon) => icon.getBoundingClientRect().width)),
+    ).toEqual([20, 28]);
+    const marks = await p.$$eval("mark", (all) =>
+      all.map((mark) => {
+        const { color, backgroundColor } = getComputedStyle(mark);
+        return `${color} ${backgroundColor}`;
+      }),
+    );
+    expect(marks[1]).toBe(marks[0]);
+    expect(marks[2]).not.toBe(marks[0]);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a disabled icon button keeps its look under the pointer, a value its width as it changes",
+  async () => {
+    const p = await browser.newPage();
+    const looks = ["", 'data-variant="quiet"', 'data-on="picture"', 'data-tone="danger"'];
+    const buttons = ["disabled", 'aria-disabled="true"']
+      .flatMap((off) => looks.map((look) => `${off} ${look}`))
+      .flatMap((set) => [set, `${set} data-hw-hover`])
+      .map((set) => `<button class="hw-icon-button" ${set}>x</button>`)
+      .join("");
+    const speeds = ["1×", "1.25×"]
+      .map((speed) => `<button class="hw-icon-button" data-text>${speed}</button>`)
+      .join("");
+    const page = file(
+      "disabled.html",
+      only(
+        `<style>:root { font-size: 20px }</style>${["light", "dark"].map((theme) => `<div data-theme="${theme}">${buttons}</div>`).join("")}<p data-hw-scale="dense" data-hw-type="regular">${speeds}</p>`,
+      ),
+    );
+    await open(p, pathToFileURL(page).href);
+    const fills = await p.$$eval("div .hw-icon-button", (all) =>
+      all.map((button) => {
+        const { color, backgroundColor, opacity } = getComputedStyle(button);
+        return `${color} ${backgroundColor} ${opacity}`;
+      }),
+    );
+    expect(fills.filter((_, i) => i % 2)).toEqual(fills.filter((_, i) => i % 2 === 0));
+    expect(fills.every((fill) => fill.endsWith(" 0.5"))).toBe(true);
+    const widths = await p.$$eval("p button", (all) =>
+      all.map((button) => button.getBoundingClientRect().width),
+    );
+    expect(widths[1]).toBe(widths[0]);
+    await p.close();
+  },
+  limit(30_000),
 );

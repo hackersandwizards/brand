@@ -239,6 +239,17 @@ function readElementSide(el: Element, { own, parts }: ElementStyleRules, focus?:
   };
 }
 
+/** The properties compared as drawn: a worded control is as wide as its word or its row makes it. */
+function drawnProperties(el: Element, own: string[]) {
+  return el.matches(".hw-icon-button[data-text]") ? own.filter((prop) => prop !== "width") : own;
+}
+
+/** A worded control's width compared as declared (auto), so one of its own is still found. */
+function declaredWidthFindings(el: Element, clone: Element) {
+  const [got, want] = [el, clone].map((side) => String(side.computedStyleMap().get("width")));
+  return got === want ? [] : [{ prop: "width", got, want }];
+}
+
 /** Findings for one instance and its reference, with the page's original focus restored. */
 function readElementPair(
   { el, clone, element, focus, actual }: MountedReference,
@@ -252,27 +263,16 @@ function readElementPair(
   }
   const label = elementLabel(el);
   const findings: ElementFinding[] = [];
-  // A control that shows a word is as wide as the word or as its row stretches it.
-  const own = el.matches(".hw-icon-button[data-text]")
-    ? rules.own.filter((prop) => prop !== "width")
-    : rules.own;
+  const own = drawnProperties(el, rules.own);
   if (element === "focus-ring" && actual.own["outline-style"] === "none") {
     const want = reference.own["outline-style"];
     if (want === undefined) throw new Error("Reference style missing: focus-ring outline-style");
-    findings.push({
-      element,
-      label,
-      prop: "outline-style",
-      got: "none",
-      want,
-    });
+    findings.push({ element, label, prop: "outline-style", got: "none", want });
   }
-  for (const difference of diffElementStyles(
-    { actual: actual.own, reference: reference.own },
-    own,
-    tolerance,
-  ))
-    findings.push({ element, label, ...difference });
+  const drawn = { actual: actual.own, reference: reference.own };
+  const differences = diffElementStyles(drawn, own, tolerance);
+  if (own !== rules.own) differences.push(...declaredWidthFindings(el, clone));
+  for (const difference of differences) findings.push({ element, label, ...difference });
 
   rules.parts.forEach(({ selector, properties }, i) => {
     const [got, want] = [actual.parts[i], reference.parts[i]];
@@ -341,6 +341,8 @@ export async function installElementDom(page: Page) {
     referenceAnchor,
     mountElementReference,
     readElementSide,
+    drawnProperties,
+    declaredWidthFindings,
     readElementPair,
     compareElementPage,
   ];

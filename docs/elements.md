@@ -138,7 +138,9 @@ The player ships no script of its own. Your app owns the clock and sets what the
 `--hw-range-fill` on `hw-range-parts` (`enhanceForms` keeps it in step with the input), `--hw-range-at`
 and `hidden` on the tip, `aria-valuetext` on the input, `aria-pressed` on each toggle with `hidden` on
 its panel, `aria-current` on the slide and the line that play. Below 75rem of its own width, open one
-panel at a time: the slide stays large, and under 56rem the lists stack below the controls. Give it a height where it fills a window,
+panel at a time: the slide stays large, and under 56rem the lists stack below the controls. Set
+`data-sticky` where the page itself scrolls it, never in a scrolling pane of your own: on a phone
+held upright the slide and controls then stay in view above the list. Give it a height where it fills a window,
 and set `data-hw-type="regular"` beside the `dense` scale, so its words keep the 14 px of UI text.
 
 ## Night for a light-token surface

@@ -1,20 +1,21 @@
 /* The player: a narrated deck or a recording with its slide, its caption, one row of controls and
    the lists beside it. It draws the frame and the caption alone; every control in it is another
-   element, used as it is: the seek bar hw-range in hw-range-parts; play, the jumps, captions, copy
-   link, full screen and the toggles of the two lists hw-icon-button (quiet, play
-   data-on="picture", a word data-text; hw-player-word is a word the narrow form shows and the wide
-   one leaves to the tooltip); the speed an hw-icon-button data-text opening an hw-menu;
-   the slides hw-carousel-controls with their count; the lists an hw-nav (contents) and an hw-nav
-   data-variant="lines" (transcript) under an hw-search; each icon's name an hw-tooltip.
+   element, used as it is: the seek bar hw-range in hw-range-parts; play, the jumps, captions, mute,
+   copy link, full screen and the toggles of the two lists hw-icon-button (quiet, play
+   data-on="picture", a word data-text; mute swaps its icon and its name for unmute); the speed an
+   hw-icon-button data-text opening an hw-menu; the slides hw-carousel-controls with their count;
+   the lists an hw-nav (contents) and an hw-nav data-variant="lines" (transcript) under an
+   hw-search; each icon's name an hw-tooltip.
 
    It follows its own width. From 56rem it fills its container's height, the slide as large as the
    room allows, a panel at its left (data-side="start") and one at its right, each scrolling alone;
    a [hidden] panel gives the slide its room. Below 75rem the surface opens one list at a time, so
-   the slide stays large. Narrower than 56rem the parts stack, and slide and controls stay in view
-   while a list scrolls under them on a phone held upright. hw-player-end
-   stands in the slide in place of the picture once the recording has ended, the caption then
-   empty. The caption keeps room for two lines, empty too, so the slide stands still while its
-   sentences are split to fit them; captions switched off hide it. The page ground, controls and panels raised on white (night: night-2).
+   the slide stays large. Narrower than 56rem the parts stack. data-sticky, for a player that
+   scrolls with the page, keeps slide and controls in view there while a list scrolls under them on
+   a phone held upright. hw-player-end stands in the slide in place of the picture once the
+   recording has ended, the caption then empty. The caption keeps room for two lines, empty too, so
+   the slide stands still while its sentences are split to fit them; captions switched off hide it.
+   The page ground, controls and panels raised on white (night: night-2).
 
    Markup: <div class="hw-player" role="region" aria-label="…"><div class="hw-player-body">
              <div class="hw-player-main">
@@ -25,7 +26,7 @@
                    <div class="hw-player-group">back, play, forward</div>
                    <span class="hw-player-time">0:47 / 1:10</span>
                    <div class="hw-carousel-controls">…</div>
-                   <div class="hw-player-group" data-group="tools">speed, captions, link, full screen</div>
+                   <div class="hw-player-group" data-group="tools">speed, captions, mute, link, full screen</div>
                    <div class="hw-player-group" data-group="lists">contents, transcript</div></div></div></div>
              <aside class="hw-player-panel" data-side="start" aria-label="Contents">hw-nav</aside>
              <aside class="hw-player-panel" aria-label="Transcript">hw-search, hw-nav</aside></div></div>
@@ -120,7 +121,7 @@
   }
   .hw-player-bar {
     border-top: var(--hw-hairline, 1px) solid var(--_hw-line);
-    padding: 0.25rem 1rem 0.75rem;
+    padding: 0.25rem 0.75rem 0.75rem;
     background: var(--_hw-raised);
   }
   .hw-player-controls {
@@ -128,7 +129,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 0.75rem;
+    gap: 0.5rem 0.375rem;
   }
   .hw-player-controls > .hw-carousel-controls {
     margin: 0;
@@ -169,10 +170,9 @@
   .hw-player-panel .hw-search {
     margin-bottom: 0.75rem;
   }
-  /* Only where the slide is small enough to leave the list its room. */
   @media (height >= 44rem) {
     @container hw-player (width < 30rem) {
-      .hw-player-main {
+      [data-sticky] > .hw-player-body > .hw-player-main {
         position: sticky;
         top: 0;
         z-index: 1;
@@ -199,6 +199,7 @@
       flex: 1;
       grid-template-rows: minmax(8rem, 1fr) auto auto;
       min-width: 0;
+      overflow: auto;
     }
     .hw-player-stage {
       container-type: size;
@@ -234,19 +235,15 @@
     .hw-player-group[data-group] > [data-text] {
       flex: none;
     }
-    .hw-player-word {
-      display: none;
-    }
     .hw-player-panel {
       flex: none;
-      width: 20rem;
+      width: 17rem;
       overflow: auto;
       border-top: 0;
       border-left: var(--hw-hairline, 1px) solid var(--_hw-line);
     }
     .hw-player-panel[data-side="start"] {
       order: -1;
-      width: 17rem;
       border-right: var(--hw-hairline, 1px) solid var(--_hw-line);
       border-left: 0;
     }

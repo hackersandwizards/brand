@@ -12,6 +12,8 @@
 @layer properties, theme, base, components, utilities;
 @import "./scales.css";
 @import "./chosen.css";
+@import "./highlight.css";
+@import "./tick.css";
 @import "./touch.css";
 @import "./sr-only.css";
 @import "./skip-link.css";

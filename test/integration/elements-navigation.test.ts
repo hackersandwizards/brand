@@ -59,6 +59,44 @@ test(
 );
 
 test(
+  "every item of a navigation list stands 44 px tall by touch, its text in the middle",
+  async () => {
+    const item = '<li><a href="#">A<span class="hw-nav-count">1</span></a></li>';
+    const more = '<li><button type="button">C</button></li>';
+    const nav = `<nav class="hw-nav"><ul>${item}<li><details class="hw-disclosure" open><summary>B</summary><ul>${item}</ul></details></li>${more}</ul></nav><nav class="hw-nav" data-variant="lines"><ul>${item}${more}</ul></nav>`;
+    const url = pathToFileURL(
+      file("nav-touch.html", only(`<div data-hw-scale="dense">${nav}</div>`)),
+    ).href;
+    const items = async (touch: boolean) => {
+      const p = await browser.newPage();
+      await p.emulate({
+        viewport: { width: 800, height: 600, isMobile: touch, hasTouch: touch },
+        userAgent: "",
+      });
+      await open(p, url);
+      const out = await p.$$eval(".hw-nav :is(a, summary, button)", (els) =>
+        els.map((e) => {
+          const text = document.createRange();
+          text.selectNodeContents(e);
+          const [box, words] = [e.getBoundingClientRect(), text.getBoundingClientRect()];
+          return {
+            height: Math.round(box.height),
+            centred: Math.abs((box.top + box.bottom - words.top - words.bottom) / 2) <= 1,
+          };
+        }),
+      );
+      await p.close();
+      return out;
+    };
+    const rows = (height: number, count: number) =>
+      Array<object>(count).fill({ height, centred: true });
+    expect(await items(false)).toEqual([...rows(27, 4), ...rows(31, 2)]);
+    expect(await items(true)).toEqual(rows(44, 6));
+  },
+  limit(30_000),
+);
+
+test(
   "a nav section holding the current page drops its fill; one marked alone keeps it; the ring sits inside",
   async () => {
     const body = `<div data-hw-scale="dense"><nav class="hw-nav" id="held"><ul><li><a href="#" aria-current="true">S</a><ul><li><a href="#" aria-current="page">P</a></li></ul></li></ul></nav><nav class="hw-nav" id="alone"><ul><li><a href="#" aria-current="true">S</a></li></ul></nav></div>`;
