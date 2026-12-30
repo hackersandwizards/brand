@@ -5128,11 +5128,9 @@
       height: 100%;
     }
     .hw-player-main {
-      container: hw-player-main / size;
-      contain-intrinsic-height: 24rem;
       display: grid;
       flex: 1;
-      grid-template-rows: minmax(8rem, 1fr) auto auto;
+      grid-template-rows: minmax(10rem, 1fr) auto auto;
       min-width: 0;
       overflow: auto;
     }
@@ -5181,11 +5179,6 @@
       order: -1;
       border-right: var(--hw-hairline, 1px) solid var(--_hw-line);
       border-left: 0;
-    }
-  }
-  @container hw-player-main (height < 24rem) {
-    .hw-range-tip > :is(img, svg) {
-      display: none;
     }
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {

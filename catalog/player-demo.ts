@@ -73,7 +73,7 @@ const LINES = [
   "Bolt an agent into the old process, and you get the old process.",
   "The direction has a name: the dark factory, a factory where the lights can stay off.",
   "For software, it is still open what that looks like, and where people stand in it.",
-  "In 1825, a London review called a train at twice the speed of a stagecoach absurd.",
+  "In 1825, a London review called trains at twice a coach's speed absurd.",
   "Five years later, Liverpool to Manchester ran more than twice as fast, at half the price.",
   "Then came the crash. Railway shares lost 64 percent. The network tripled.",
   "The investors lost. The lines stayed.",
