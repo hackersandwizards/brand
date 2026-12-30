@@ -34,7 +34,8 @@ const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
 <style>
   .page {
     display: grid;
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    --hw-player-height: 0px;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
     min-height: 100dvh;
     /* The catalog pads a story by the ring's room; this one is the whole page. */
     margin: calc(-1 * var(--hw-focus-room, 5px));
@@ -67,11 +68,6 @@ const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
     border-color: var(--color-night-line);
     background: var(--color-night);
     color: var(--color-night-ink);
-  }
-  @media (width >= 56rem) {
-    .page {
-      height: 100dvh;
-    }
   }
   @media (width < 56rem) {
     .bar {

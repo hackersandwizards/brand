@@ -574,9 +574,15 @@ test(
       return got;
     };
     const wide = { beside: true, under: false, outside: [] };
-    expect(await layout("width: 1440px; height: 760px")).toEqual({ ...wide, slide: [848, 477] });
-    expect(await layout("width: 896px; height: 760px")).toEqual({ ...wide, slide: [304, 171] });
-    expect((await layout("width: 896px; height: 760px", "screen")).outside).toEqual([]);
+    expect(await layout("width: 1440px; --hw-player-height: 760px")).toEqual({
+      ...wide,
+      slide: [848, 477],
+    });
+    expect(await layout("width: 896px; --hw-player-height: 760px")).toEqual({
+      ...wide,
+      slide: [304, 171],
+    });
+    expect((await layout("width: 896px; --hw-player-height: 760px", "screen")).outside).toEqual([]);
     expect(await layout("width: 390px")).toEqual({
       slide: [390, 219],
       beside: false,
@@ -598,7 +604,7 @@ test(
       await p.setViewport({ width: 1000, height: 900 });
       const html = player({ ended, open: ["transcript"] }).replace(
         'class="hw-player"',
-        `class="hw-player" style="height: ${height}px; width: 896px"`,
+        `class="hw-player" style="--hw-player-height: ${height}px; width: 896px"`,
       );
       const page = file(
         `short-player-${height}.html`,
@@ -746,40 +752,126 @@ test(
       await context.close();
       return floors;
     };
-    expect((await rows(true)).slice(0, 2)).toEqual([true, true]);
-    expect((await rows(false)).slice(0, 2)).toEqual([false, false]);
+    expect(await rows(true)).toEqual([true, true, false]);
+    expect(await rows(false)).toEqual([false, false, false]);
   },
   limit(30_000),
 );
 
-// The controls scroll in a short player, whose box would cut the seek preview's picture.
+// A wide player grows past the height it is given rather than scroll or cut its own parts: the page
+// scrolls. In full screen there is no page, so there the player scrolls.
+test.each([
+  "",
+  "--hw-player-height: 200px",
+  "--hw-player-height: 320px",
+  "--hw-player-height: 400px",
+  "--hw-player-height: 760px",
+])(
+  "a wide player shows every part and the whole seek preview at %j",
+  async (height) => {
+    const context = await browser.createBrowserContext();
+    const p = await context.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await p.setViewport({ width: 1500, height: 900 });
+    const html = player({ preview: true, open: ["transcript"] }).replace(
+      'class="hw-player"',
+      `class="hw-player" style="width: 896px; ${height}"`,
+    );
+    const page = file(
+      "wide-player.html",
+      only(`<div data-hw-scale="dense" data-hw-type="regular">${html}</div>`),
+    );
+    await open(p, pathToFileURL(page).href);
+    const layout = await p.$eval(".hw-player", (player) => {
+      const part = (q: string) => browserDefined(player.querySelector(q), q);
+      const main = part(".hw-player-main");
+      main.scrollTop = main.scrollHeight;
+      const box = player.getBoundingClientRect();
+      const panel = part(".hw-player-panel:not([hidden])");
+      return {
+        outside: [...player.querySelectorAll(".hw-range-tip, .hw-player-main > *")]
+          .filter((el) => {
+            const { top, bottom } = el.getBoundingClientRect();
+            return Math.min(top - box.top, box.bottom - bottom) < 0;
+          })
+          .map((el) => el.className),
+        scrolled: main.scrollTop,
+        picture: part(".hw-range-tip svg").getBoundingClientRect().height > 0,
+        listScrolls: panel.scrollHeight > panel.clientHeight,
+        listFills: Math.round(panel.getBoundingClientRect().height - box.height),
+      };
+    });
+    expect(layout).toEqual({
+      outside: [],
+      scrolled: 0,
+      picture: true,
+      listScrolls: true,
+      listFills: 0,
+    });
+    await context.close();
+  },
+  limit(30_000),
+);
+
 test(
-  "a short player shows the whole seek preview above its seek bar",
+  "a wide player without a height draws its slide large, its lists open or closed",
   async () => {
     const context = await browser.createBrowserContext();
     const p = await context.newPage();
-    await p.setViewport({ width: 1500, height: 900 });
-    const players = [320, 400].map((height) =>
-      player({ preview: true, open: ["transcript"] }).replace(
-        'class="hw-player"',
-        `class="hw-player" style="height: ${height}px; width: 896px"`,
+    await p.setViewport({ width: 1440, height: 900 });
+    const page = file(
+      "auto-height-player.html",
+      only(
+        `<style>body { margin: 0 }</style><div data-hw-scale="dense">${player({ open: [] })}${player({ open: ["transcript"] })}</div>`,
       ),
     );
+    await open(p, pathToFileURL(page).href);
+    const slides = await p.$$eval(".hw-player-slide", (all) =>
+      all.map((slide) => Math.round(slide.getBoundingClientRect().width)),
+    );
+    expect(slides[0]).toBeGreaterThan(1000);
+    expect(slides[1]).toBeGreaterThan(1000);
+    await context.close();
+  },
+  limit(30_000),
+);
+
+test.each([240, 900])(
+  "a wide player fills a full screen %i px high, whatever its height on the page, and scrolls a low one",
+  async (screen) => {
+    const context = await browser.createBrowserContext();
+    const p = await context.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await p.setViewport({ width: 1000, height: screen });
+    const html = player({ open: ["transcript"] }).replace(
+      'class="hw-player"',
+      'class="hw-player" style="--hw-player-height: 600px"',
+    );
     const page = file(
-      "short-preview.html",
-      only(`<div data-hw-scale="dense" data-hw-type="regular">${players.join("")}</div>`),
+      `full-screen-${screen}.html`,
+      only(`<div data-hw-scale="dense">${html}</div>`),
     );
     await open(p, pathToFileURL(page).href);
-    const outside = await p.$$eval(".hw-player-main", (all) =>
-      all.flatMap((main) => {
-        const box = main.getBoundingClientRect();
-        return [...main.querySelectorAll(".hw-range-tip, .hw-range")]
-          .map((part) => ({ part, rect: part.getBoundingClientRect() }))
-          .filter(({ rect }) => Math.min(rect.top - box.top, box.bottom - rect.bottom) < 0)
-          .map(({ part }) => `${box.height}px: ${part.className}`);
-      }),
-    );
-    expect(outside).toEqual([]);
+    const height = () =>
+      p.$eval(".hw-player-body", (body) => Math.round(body.getBoundingClientRect().height));
+    expect(await height()).toBe(600);
+    await p.evaluate(() => {
+      document.addEventListener("click", () => {
+        void document.querySelector(".hw-player")?.requestFullscreen();
+      });
+    });
+    await p.mouse.click(300, 50);
+    await p.waitForFunction(() => document.fullscreenElement !== null);
+    const last = await p.$eval(".hw-player", (player) => {
+      const button = browserDefined(
+        [...player.querySelectorAll(".hw-player-controls button")].at(-1),
+        "last button",
+      );
+      button.scrollIntoView();
+      return { below: button.getBoundingClientRect().bottom > innerHeight, screen: innerHeight };
+    });
+    expect(last.below).toBe(false);
+    expect(await height()).toBeGreaterThanOrEqual(last.screen);
     await context.close();
   },
   limit(30_000),

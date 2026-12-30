@@ -7,15 +7,16 @@
    the lists an hw-nav (contents) and an hw-nav data-variant="lines" (transcript) under an
    hw-search; each icon's name an hw-tooltip.
 
-   It follows its own width. From 56rem it fills its container's height, the slide as large as the
-   room allows, a panel at its left (data-side="start") and one at its right, each scrolling alone;
-   a [hidden] panel gives the slide its room. Below 75rem the surface opens one list at a time, so
-   the slide stays large. Narrower than 56rem the parts stack. data-sticky, for a player that
-   scrolls with the page, keeps slide and controls in view there while a list scrolls under them on
-   a phone held upright. hw-player-end stands in the slide in place of the picture once the
-   recording has ended, the caption then empty. The caption keeps room for two lines, empty too, so
-   the slide stands still while its sentences are split to fit them; captions switched off hide it.
-   The page ground, controls and panels raised on white (night: night-2).
+   It follows its own width. From 56rem it is as tall as --hw-player-height, or as its slide row,
+   caption and controls need where that is more, so the page scrolls and no part is cut. The slide
+   is as large as the room allows, a panel at its left (data-side="start") and one at its right,
+   each scrolling alone; a [hidden] panel gives the slide its room. Below 75rem the surface opens
+   one list at a time, so the slide stays large. Narrower than 56rem the parts stack. data-sticky,
+   for a player that scrolls with the page, keeps slide and controls in view there while a list
+   scrolls under them on a phone held upright. hw-player-end stands in the slide in place of the
+   picture once the recording has ended, the caption then empty. The caption keeps room for two
+   lines, empty too, so the slide stands still while its sentences are split to fit them; captions
+   switched off hide it. The page ground, controls and panels raised on white (night: night-2).
 
    Markup: <div class="hw-player" role="region" aria-label="…"><div class="hw-player-body">
              <div class="hw-player-main">
@@ -32,6 +33,8 @@
              <aside class="hw-player-panel" aria-label="Transcript">hw-search, hw-nav</aside></div></div>
 
    Settings:
+     --hw-player-height its least height from 56rem, 16:10 of its width; 100dvh fills a window,
+                        0px a grid or flex row that stretches it
      --hw-player-ratio  the slide's shape, 16 / 9
      --hw-corner-sm     the slide's corner
      --hw-hairline      the lines' width */
@@ -47,8 +50,14 @@
     /* Two lines at 1.45 and the padding. */
     --_hw-caption: calc(2.9 * var(--type-body-size) + 1.5rem);
     container: hw-player / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     color: var(--_hw-text);
     background: var(--_hw-ground);
+  }
+  /* No page scrolls behind it there. */
+  .hw-player:fullscreen {
+    overflow: auto;
   }
   .hw-player-main {
     background: var(--_hw-ground);
@@ -192,7 +201,10 @@
     .hw-player-body {
       --_hw-caption: calc(2.9 * var(--type-lead-size) + 1.5rem);
       display: flex;
-      height: 100%;
+      min-height: var(--hw-player-height, 62.5cqw);
+    }
+    .hw-player:fullscreen > .hw-player-body {
+      min-height: 100dvh;
     }
     .hw-player-main {
       display: grid;
@@ -200,7 +212,6 @@
       /* At least the seek preview's height, which stands over this row. */
       grid-template-rows: minmax(10rem, 1fr) auto auto;
       min-width: 0;
-      overflow: auto;
     }
     .hw-player-stage {
       container-type: size;
@@ -238,6 +249,7 @@
     }
     .hw-player-panel {
       flex: none;
+      contain: size;
       width: 17rem;
       overflow: auto;
       border-top: 0;

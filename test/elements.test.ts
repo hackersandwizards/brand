@@ -106,6 +106,7 @@ test("the screen preset sets every setting an element reads", () => {
     "--hw-range-from",
     "--hw-range-to",
     "--hw-range-at",
+    "--hw-player-height",
     "--hw-player-ratio",
     "--hw-field-pad-start",
     "--hw-toast-offset",
