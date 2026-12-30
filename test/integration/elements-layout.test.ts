@@ -709,8 +709,112 @@ test(
     expect(drifted.findings).toMatchObject([
       { element: "icon-button", prop: "width", got: "20px", want: "auto" },
     ]);
+    const control = '<button type="button" class="hw-icon-button" data-text>Transcript</button>';
+    const styled = async (rule: string) =>
+      (await narrow(`<style>${rule}</style><div>${control}</div>`)).findings;
+    expect(await styled("button:last-child { width: 200px }")).toMatchObject([
+      { element: "icon-button", prop: "width", got: "200px", want: "auto" },
+    ]);
+    expect(await styled("button:not(:last-child) { width: 200px }")).toEqual([]);
+    expect(await styled("button { min-width: 200px }")).toMatchObject([
+      { element: "icon-button", prop: "min-width", got: "200px" },
+    ]);
   },
   limit(60_000),
+);
+
+// A page that sets no scale gets the touch target too.
+test(
+  "a navigation row reaches the touch target without a scale, and keeps its height with a mouse",
+  async () => {
+    const url = pathToFileURL(
+      file(
+        "nav-rows.html",
+        only(
+          `<nav class="hw-nav"><a href="#">One</a></nav>${["dense", "stage"].map((scale) => `<nav class="hw-nav" data-hw-scale="${scale}"><a href="#">One</a></nav>`).join("")}`,
+        ),
+      ),
+    ).href;
+    const rows = async (touch: boolean) => {
+      const p = await browser.newPage();
+      await p.setViewport({ width: 390, height: 844, hasTouch: touch, isMobile: touch });
+      await open(p, url);
+      const floors = await p.$$eval("a", (links) =>
+        links.map((link) => link.getBoundingClientRect().height >= 44),
+      );
+      await p.close();
+      return floors;
+    };
+    expect((await rows(true)).slice(0, 2)).toEqual([true, true]);
+    expect((await rows(false)).slice(0, 2)).toEqual([false, false]);
+  },
+  limit(30_000),
+);
+
+// A page that gives a wide player no height still gets its slide, caption and controls.
+test(
+  "a wide player without a height of its own keeps room for every part",
+  async () => {
+    const p = await browser.newPage();
+    await p.setViewport({ width: 1500, height: 900 });
+    const page = file(
+      "auto-height-player.html",
+      only(`<div data-hw-scale="dense" data-hw-type="regular">${player({ open: [] })}</div>`),
+    );
+    await open(p, pathToFileURL(page).href);
+    const [room, content] = await p.$eval(".hw-player-main", (main) => [
+      main.clientHeight,
+      main.scrollHeight,
+    ]);
+    expect(room).toBeGreaterThanOrEqual(384);
+    expect(content).toBe(room);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+// The controls scroll in a short player, whose box would cut the seek preview's picture.
+test(
+  "the seek preview stands whole inside a short player, and shows its picture in a tall one",
+  async () => {
+    const p = await browser.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await p.setViewport({ width: 1500, height: 900 });
+    const heights = [320, 360, 400, 440, 480, 520, 760];
+    const players = [896, 1440]
+      .flatMap((width) => heights.map((height) => `height: ${height}px; width: ${width}px`))
+      .map((style) =>
+        player({ preview: true, open: ["transcript"] }).replace(
+          'class="hw-player"',
+          `class="hw-player" style="${style}"`,
+        ),
+      );
+    const page = file(
+      "short-preview.html",
+      only(`<div data-hw-scale="dense" data-hw-type="regular">${players.join("")}</div>`),
+    );
+    await open(p, pathToFileURL(page).href);
+    const previews = await p.$$eval(".hw-player", (all) =>
+      all.map((player) => {
+        const main = browserDefined(player.querySelector(".hw-player-main"), "main part");
+        const tip = browserDefined(player.querySelector(".hw-range-tip"), "preview");
+        const picture = browserDefined(tip.querySelector("svg"), "picture");
+        main.scrollTop = main.scrollHeight;
+        return {
+          player: (player as HTMLElement).style.cssText,
+          cut: tip.getBoundingClientRect().top < main.getBoundingClientRect().top,
+          picture: picture.getBoundingClientRect().height > 0,
+        };
+      }),
+    );
+    expect(previews.filter(({ cut }) => cut)).toEqual([]);
+    expect(previews.filter((_, i) => i % heights.length === heights.length - 1)).toMatchObject([
+      { picture: true },
+      { picture: true },
+    ]);
+    await p.close();
+  },
+  limit(30_000),
 );
 
 // What the icon button and the navigation list draw for the player reaches no markup that does not
@@ -738,6 +842,10 @@ test(
     );
     expect(marks[1]).toBe(marks[0]);
     expect(marks[2]).not.toBe(marks[0]);
+    const [hit, line] = await p.$eval(".hw-nav[data-variant] a", (link) =>
+      [...link.children, link].map((el) => getComputedStyle(el).color),
+    );
+    expect(hit).not.toBe(line);
     await p.close();
   },
   limit(30_000),

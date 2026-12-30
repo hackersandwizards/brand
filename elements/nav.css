@@ -59,7 +59,6 @@
     align-items: baseline;
     gap: 0.5rem;
     box-sizing: border-box;
-    min-height: var(--hw-touch-floor, 0);
     border-radius: var(--hw-corner-sm, var(--radius-sm));
     padding: var(--hw-nav-pad, 0.25rem 0.5rem);
     overflow-wrap: anywhere;
@@ -151,6 +150,7 @@
     .hw-nav :is(a, summary, button:not([class])) {
       align-content: center;
       align-items: center;
+      min-height: var(--hw-touch-floor, 44px);
     }
   }
   .hw-nav-group:first-child {

@@ -538,7 +538,7 @@
     },
     {
       "path": "elements/nav.css",
-      "sha256": "3045d6593d6c37824926013b5aa9663d2a20bf623f3255fdb7837c0b83eb81f6"
+      "sha256": "c5b12d103e89adaa692573983a296c7832d7f42b09fceccf8204a4a3fa39e229"
     },
     {
       "path": "elements/list-filter.css",
@@ -626,7 +626,7 @@
     },
     {
       "path": "elements/player.css",
-      "sha256": "e63ca9fafd45c71e16be5de540909020de9c5ef8d29e50ada2d96746f81a3a9c"
+      "sha256": "6586991e962e6b878eefad242e53b7635f51344e4dee43310748a7017a6ef479"
     },
     {
       "path": "elements/command.css",
@@ -694,7 +694,7 @@
     },
     {
       "path": "elements/highlight.css",
-      "sha256": "fc720036d96ee5378979738a2bacb2aac4d1d7cd0e390eae89979236625e8a58"
+      "sha256": "93034fb114bc41f6f7096c3784ff9feeb372284cd49b55aa1529ca0093528aed"
     },
     {
       "path": "elements/tick.css",

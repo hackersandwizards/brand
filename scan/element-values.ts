@@ -76,6 +76,13 @@ export function snapshotStyles(x: Element, list: string[]): StyleSnapshot {
   );
 }
 
+/** The widths a worded control declares, compared in place of the drawn one its word or row makes. */
+export function declaredWidths(x: Element): StyleSnapshot {
+  if (!x.matches(".hw-icon-button[data-text]")) return {};
+  const styles = x.computedStyleMap();
+  return Object.fromEntries(["width", "min-width"].map((prop) => [prop, String(styles.get(prop))]));
+}
+
 /** Differences between the measured styles of an element or part and its brand reference. */
 export function diffElementStyles(
   { actual, reference }: StyleSnapshots,
@@ -106,5 +113,6 @@ export const elementStyleFunctions = [
   sameStyleValue,
   borderSide,
   snapshotStyles,
+  declaredWidths,
   diffElementStyles,
 ];

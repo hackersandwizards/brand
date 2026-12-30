@@ -5,6 +5,7 @@ import {
 } from "./element-corners";
 import {
   elementStyleFunctions,
+  type declaredWidths as DeclaredWidths,
   type diffElementStyles as DiffElementStyles,
   type snapshotStyles as SnapshotStyles,
   type StyleDifference,
@@ -13,6 +14,7 @@ import type { ElementStyleRules } from "./element-properties";
 
 // The declarations installed by installElementDom supply these names inside the page.
 declare const snapshotStyles: typeof SnapshotStyles;
+declare const declaredWidths: typeof DeclaredWidths;
 declare const diffElementStyles: typeof DiffElementStyles;
 declare const nestedCornerFindings: typeof NestedCornerFindings;
 
@@ -232,22 +234,12 @@ function readElementSide(el: Element, { own, parts }: ElementStyleRules, focus?:
   focus?.node?.focus({ focusVisible: focus.visible });
   return {
     own: snapshotStyles(el, own),
+    widths: declaredWidths(el),
     parts: parts.map(({ selector, properties }) => {
       const part = el.querySelector(selector);
       return part && snapshotStyles(part, properties);
     }),
   };
-}
-
-/** The properties compared as drawn: a worded control is as wide as its word or its row makes it. */
-function drawnProperties(el: Element, own: string[]) {
-  return el.matches(".hw-icon-button[data-text]") ? own.filter((prop) => prop !== "width") : own;
-}
-
-/** A worded control's width compared as declared (auto), so one of its own is still found. */
-function declaredWidthFindings(el: Element, clone: Element) {
-  const [got, want] = [el, clone].map((side) => String(side.computedStyleMap().get("width")));
-  return got === want ? [] : [{ prop: "width", got, want }];
 }
 
 /** Findings for one instance and its reference, with the page's original focus restored. */
@@ -263,16 +255,20 @@ function readElementPair(
   }
   const label = elementLabel(el);
   const findings: ElementFinding[] = [];
-  const own = drawnProperties(el, rules.own);
   if (element === "focus-ring" && actual.own["outline-style"] === "none") {
     const want = reference.own["outline-style"];
     if (want === undefined) throw new Error("Reference style missing: focus-ring outline-style");
     findings.push({ element, label, prop: "outline-style", got: "none", want });
   }
   const drawn = { actual: actual.own, reference: reference.own };
-  const differences = diffElementStyles(drawn, own, tolerance);
-  if (own !== rules.own) differences.push(...declaredWidthFindings(el, clone));
-  for (const difference of differences) findings.push({ element, label, ...difference });
+  const declared = { actual: actual.widths, reference: reference.widths };
+  const widths = Object.keys(actual.widths);
+  const own = rules.own.filter((prop) => !widths.includes(prop));
+  for (const difference of [
+    ...diffElementStyles(drawn, own, tolerance),
+    ...diffElementStyles(declared, widths, tolerance),
+  ])
+    findings.push({ element, label, ...difference });
 
   rules.parts.forEach(({ selector, properties }, i) => {
     const [got, want] = [actual.parts[i], reference.parts[i]];
@@ -341,8 +337,6 @@ export async function installElementDom(page: Page) {
     referenceAnchor,
     mountElementReference,
     readElementSide,
-    drawnProperties,
-    declaredWidthFindings,
     readElementPair,
     compareElementPage,
   ];

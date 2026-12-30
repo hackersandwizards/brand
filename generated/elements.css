@@ -251,13 +251,13 @@
   }
 }
 @layer components {
-  :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+  :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
     border-radius: var(--radius-sm);
     color: inherit;
     background: color-mix(in srgb, var(--color-teal) 20%, transparent);
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-    :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+    :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
       background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
   }
@@ -2687,13 +2687,13 @@
   }
 }
 @layer components {
-  :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+  :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
     border-radius: var(--radius-sm);
     color: inherit;
     background: color-mix(in srgb, var(--color-teal) 20%, transparent);
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-    :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+    :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
       background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
   }
@@ -2730,7 +2730,6 @@
     align-items: baseline;
     gap: 0.5rem;
     box-sizing: border-box;
-    min-height: var(--hw-touch-floor, 0);
     border-radius: var(--hw-corner-sm, var(--radius-sm));
     padding: var(--hw-nav-pad, 0.25rem 0.5rem);
     overflow-wrap: anywhere;
@@ -2821,6 +2820,7 @@
     .hw-nav :is(a, summary, button:not([class])) {
       align-content: center;
       align-items: center;
+      min-height: var(--hw-touch-floor, 44px);
     }
   }
   .hw-nav-group:first-child {
@@ -2993,13 +2993,13 @@
   }
 }
 @layer components {
-  :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+  :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
     border-radius: var(--radius-sm);
     color: inherit;
     background: color-mix(in srgb, var(--color-teal) 20%, transparent);
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-    :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+    :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
       background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
   }
@@ -5128,6 +5128,8 @@
       height: 100%;
     }
     .hw-player-main {
+      container: hw-player-main / size;
+      contain-intrinsic-height: 24rem;
       display: grid;
       flex: 1;
       grid-template-rows: minmax(8rem, 1fr) auto auto;
@@ -5179,6 +5181,11 @@
       order: -1;
       border-right: var(--hw-hairline, 1px) solid var(--_hw-line);
       border-left: 0;
+    }
+  }
+  @container hw-player-main (height < 24rem) {
+    .hw-range-tip > :is(img, svg) {
+      display: none;
     }
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {

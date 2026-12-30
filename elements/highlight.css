@@ -4,13 +4,13 @@
 
 @layer properties, theme, base, components, utilities;
 @layer components {
-  :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+  :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
     border-radius: var(--radius-sm);
     color: inherit;
     background: color-mix(in srgb, var(--color-teal) 20%, transparent);
   }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-    :is(.hw-list-filter, .hw-nav[data-variant="lines"]) mark {
+    :is(.hw-list-filter, .hw-nav:where([data-variant="lines"])) mark {
       background: color-mix(in srgb, var(--color-teal-night) 30%, transparent);
     }
   }
