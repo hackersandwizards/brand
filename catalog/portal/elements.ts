@@ -71,6 +71,7 @@ const KEYWORDS: Record<string, string> = {
   stepper: "steps wizard progress indicator",
   tree: "hierarchy folders treeitem",
   carousel: "slider swipe scroller",
+  player: "media video audio seek bar chapters captions transcript controls playback speed",
 };
 const elementHtml = ({
   name,

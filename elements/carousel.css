@@ -27,6 +27,7 @@
 
 @layer properties, theme, base, components, utilities;
 @import "./sr-only.css";
+@import "./touch.css";
 @layer components {
   :is(.hw-carousel, .hw-carousel-controls) {
     --_hw-tray: color-mix(in srgb, var(--color-ink) 7%, transparent);

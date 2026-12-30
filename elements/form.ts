@@ -81,8 +81,9 @@ function wireRange(range: HTMLInputElement) {
   if (!once(range)) return;
   const min = Number(range.min || 0);
   const span = Number(range.max || 100) - min || 1;
+  const drawn = range.closest<HTMLElement>(".hw-range-parts") ?? range;
   follow(range, () =>
-    range.style.setProperty("--hw-range-fill", `${((range.valueAsNumber - min) / span) * 100}%`),
+    drawn.style.setProperty("--hw-range-fill", `${((range.valueAsNumber - min) / span) * 100}%`),
   );
 }
 

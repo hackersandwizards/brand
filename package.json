@@ -91,6 +91,7 @@
     "catalog/Element.astro",
     "catalog/ElementScript.astro",
     "catalog/element-demos.ts",
+    "catalog/player-demo.ts",
     "scan/*.ts",
     "docs/*.md",
     "manifest.json"

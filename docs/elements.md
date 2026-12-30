@@ -8,7 +8,7 @@ How to use the `hw-*` elements, their scales and night. The
 Every element two or more systems show lives in `elements/`, one plain-CSS file each: label, label box,
 pill, card, callout, quote, ruled table, link in text, focus ring, round icon control, gradient
 strip, accent rule, code block (and its panel), inline code, keycap (`hw-kbd`), button, arrow link, field (text field, field with button, textarea, select, combobox, date, file, password, read-only, warning and success, sizes), checkbox and radio, form field (label, optional mark, hint, error, warning and success message, character count, floating label, fieldset), switch, range, error summary, facts list, dot list, segmented
-control, list row, breadcrumb, disclosure, navigation list, filter value, search field, status box, dashed frame, key figure, prose block, dialog, drawer, menu, popover, tooltip, command palette, toast, tabs, progress bar, spinner, skeleton, empty state, accordion, avatar, pagination, stepper, tree view, carousel, the screen-reader-only text `hw-sr-only`, and the skip link `hw-skip-link`, an `hw-button` hidden until it takes focus. The chosen value of a filter value, segmented control or pressed icon control takes one fill, `elements/chosen.css`, which each imports. The catalog groups them in sections as mature UI
+control, list row, breadcrumb, disclosure, navigation list, filter value, search field, status box, dashed frame, key figure, prose block, dialog, drawer, menu, popover, tooltip, command palette, toast, tabs, progress bar, spinner, skeleton, empty state, accordion, avatar, pagination, stepper, tree view, carousel, player, the screen-reader-only text `hw-sr-only`, and the skip link `hw-skip-link`, an `hw-button` hidden until it takes focus. The chosen value of a filter value, segmented control or pressed icon control takes one fill, `elements/chosen.css`, which each imports; a pressed quiet control that shows a word, one of several toggles in a row, takes the accent on its wash instead. The catalog groups them in sections as mature UI
 libraries do: Forms, Actions, Navigation, Feedback, Overlays, Data display, Typography, Containers, Utilities. Each is an `hw-*` class (`hw-card`, `hw-pill`, ...), its variants `data-*`
 attributes, night where the nearest `data-theme` is `"dark"` (`@scope`, so a `data-theme="light"` inside it turns back to day). `data-theme` goes on a container: an element carrying it itself stays day. For a catalogue's static sample, `data-hw-focus` on an element draws its focused state without focus and `data-hw-hover` its hover state without a pointer. Inside night an element reads its roles from `--hw-night-background`, `-foreground`, `-accent`, `-on-accent`, `-muted`, `-border` and `-input`, which `expert.css` sets from its night roles on a dark `html` and `night.css` under `data-hw-night` (all but `-on-accent` and `-input`); elsewhere, such as a night band on a light page, it takes brand's night tokens. Each file's opening comment states the rule
 and its settings. Import `elements.css` for all of them, or `elements/<name>.css` with
@@ -94,7 +94,11 @@ A sidebar, a rail or a header's links is `hw-nav` (`elements/nav.css`): links in
 `<nav>`, the current one marked by `aria-current`, counts in `hw-nav-count`, captions in
 `hw-label hw-nav-group`, a branch a `details.hw-disclosure` (which `elements.css` imports), a
 More that opens a menu a `<button>` without a class (`aria-expanded`, and `aria-current="true"`
-while its menu holds the current page), which the element styles as an item. A
+while its menu holds the current page), which the element styles as an item. A list that moves
+through one page instead of between pages (a recording's contents, its transcript) takes a button
+without a class in each item; `hw-nav-mark` before the words holds the tick of an entry already seen
+(`data-state="done"`), a caption takes its count as well, and `data-variant="lines"` sets sentences
+that wrap. A
 space's tree is `expert/components/SpaceNavTree.astro` over `buildSpaceTree(base, entries, title)`
 from `expert/components/space-nav.ts`, the entry `{ id, data: { order? } }`; your app keeps only
 its collection query.
@@ -120,6 +124,22 @@ excluded) of the rows the browser renders, which the script measures on each wid
 sets on the list as `--hw-list-filter-row`, so a page sets no row height; a shorter list renders every row. Should the script fail, the phone's facets and the search button stay usable. A row is `expert/components/ListRow.astro` on `hw-row`
 (`stripeColor`, the slots `lead` and `trail`, every further attribute passed to the row, `current`
 for the record open beside the list).
+
+## The player
+
+A narrated deck, a recorded talk or a video plays in `hw-player` (`elements/player.css`), which draws
+the frame, the caption and the end card. Every control in it is an element of its own: the seek bar
+is `hw-range` in `hw-range-parts` with one `hw-range-part` per chapter and an `hw-range-tip` for the
+preview, the buttons are `hw-icon-button`, the slide steps `hw-carousel-controls`, the speeds an
+`hw-menu`, the lists `hw-nav` under an `hw-search`. The markup stands at the top of the file; the
+catalog's player story shows it whole, as a page, by day and by night.
+
+The player ships no script of its own. Your app owns the clock and sets what the elements read:
+`--hw-range-fill` on `hw-range-parts` (`enhanceForms` keeps it in step with the input), `--hw-range-at`
+and `hidden` on the tip, `aria-valuetext` on the input, `aria-pressed` on each toggle with `hidden` on
+its panel, `aria-current` on the slide and the line that play. Below 75rem of its own width, open one
+panel at a time: the slide stays large, and under 56rem the lists stack below the controls. Give it a height where it fills a window,
+and set `data-hw-type="regular"` beside the `dense` scale, so its words keep the 14 px of UI text.
 
 ## Night for a light-token surface
 

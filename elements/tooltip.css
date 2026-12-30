@@ -2,7 +2,8 @@
    mouse hover, never holding a link or a button (that is hw-popover). A touch screen shows no
    tooltip, so anything a phone reader needs stands in the page or in a popover. elements/behaviour.ts
    shows it after 400 ms under the mouse and at once on focus, keeps it while the pointer is on it,
-   and closes it on Escape.
+   and closes it on Escape. A picture above the text (an img or svg child, such as the slide at a
+   place on a seek bar) takes the tooltip's width.
 
    Markup: <button class="hw-icon-button" aria-label="Archivieren" aria-describedby="t">…</button><span id="t" role="tooltip" popover="manual" class="hw-tooltip">Archiviert den Deal</span>
 
@@ -25,6 +26,12 @@
     background: var(--_hw-ground);
     font-size: var(--hw-form-small, var(--type-small-size));
     line-height: var(--type-small-line-height);
+  }
+  .hw-tooltip > :is(img, svg) {
+    display: block;
+    width: 100%;
+    margin-block: 0.25rem 0.375rem;
+    border-radius: var(--hw-corner-sm, var(--radius-sm));
   }
   .hw-tooltip[data-hw-placed] {
     position: fixed;

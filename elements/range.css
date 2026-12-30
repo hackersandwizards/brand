@@ -10,18 +10,31 @@
    The fill up to the knob reads --hw-range-fill, a percentage form.ts keeps in step with the
    value (Firefox draws it natively); without the script, set it from the value on render.
 
-   Markup: <input type="range" class="hw-range" min="0" max="10" value="4" style="--hw-range-fill: 40%"> */
+   A scale with named parts (a recording's chapters, a budget's shares) wraps the input in
+   hw-range-parts: one hw-range-part per part, --hw-range-from and --hw-range-to its bounds as
+   numbers from 0 to 100, draws its stretch of the track, twice as thick so the parts read, with a
+   gap before the next, and --hw-range-fill sits on the wrapper. The ends stand half a knob in, so
+   the knob's middle meets each bound. hw-range-tip, an hw-tooltip inside the wrapper, names the
+   place under the pointer, centred on --hw-range-at (a number from 0 to 100) and kept inside the
+   bar; the surface sets it on pointer move and hides it on leave. The keyboard reads the same words
+   from the input's aria-valuetext.
+
+   Markup: <input type="range" class="hw-range" min="0" max="10" value="4" style="--hw-range-fill: 40%">
+           <div class="hw-range-parts" style="--hw-range-fill: 67%"><span class="hw-range-part" style="--hw-range-from: 0; --hw-range-to: 36"></span><span class="hw-range-part" style="--hw-range-from: 36; --hw-range-to: 100"></span><input type="range" class="hw-range" aria-label="Position" aria-valuetext="0:47, 1825" value="67"><span class="hw-tooltip hw-range-tip" style="--hw-range-at: 42" hidden>0:29</span></div> */
 
 @layer properties, theme, base, components, utilities;
 @layer components {
-  .hw-range {
+  :is(.hw-range, .hw-range-parts) {
     --_hw-line: var(--input, var(--color-border-strong));
     --_hw-fill: var(--accent, var(--color-teal-dark));
+    --_hw-done: var(--_hw-fill);
     --_hw-ring: var(--color-white);
+  }
+  .hw-range {
     --_hw-target: var(--hw-check-target, 32px);
     --_hw-track: linear-gradient(
       to right,
-      var(--_hw-fill) 0 var(--hw-range-fill, 0%),
+      var(--_hw-done) 0 var(--hw-range-fill, 0%),
       var(--_hw-line) 0
     );
     display: block;
@@ -52,7 +65,7 @@
   .hw-range::-moz-range-progress {
     height: 0.25em;
     border-radius: var(--radius-pill);
-    background: var(--_hw-fill);
+    background: var(--_hw-done);
   }
   .hw-range::-webkit-slider-thumb {
     box-sizing: border-box;
@@ -78,8 +91,66 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  .hw-range-parts {
+    position: relative;
+    font-size: var(--hw-field-size, var(--type-body-size));
+  }
+  .hw-range-parts > .hw-range {
+    --_hw-line: transparent;
+    --_hw-done: transparent;
+    position: relative;
+  }
+  .hw-range-part {
+    --_hw-span: calc(var(--hw-range-to, 100) - var(--hw-range-from, 0));
+    position: absolute;
+    top: calc(50% - 0.25em);
+    left: calc(0.625em + (100% - 1.25em) * var(--hw-range-from, 0) / 100);
+    width: max(0.125em, (100% - 1.25em) * var(--_hw-span) / 100 - var(--_hw-gap, 0em));
+    height: 0.5em;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--_hw-line);
+  }
+  .hw-range-part:has(+ .hw-range-part) {
+    --_hw-gap: 0.3125em;
+  }
+  .hw-range-part::before {
+    display: block;
+    width: clamp(
+      0%,
+      (var(--hw-range-fill, 0%) - 1% * var(--hw-range-from, 0)) * 100 / var(--_hw-span),
+      100%
+    );
+    height: 100%;
+    background: var(--_hw-done);
+    content: "";
+  }
+  .hw-range-parts:has(> .hw-range:disabled) > .hw-range-part {
+    opacity: 0.5;
+  }
+  .hw-range-parts > .hw-range-tip {
+    position: absolute;
+    bottom: 100%;
+    left: clamp(6rem, 0.625em + (100% - 1.25em) * var(--hw-range-at, 0) / 100, 100% - 6rem);
+    z-index: 1;
+    width: 12rem;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  .hw-range-parts > .hw-range-tip[hidden] {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .hw-range-part {
+      forced-color-adjust: none;
+      background: GrayText;
+    }
+    .hw-range-part::before {
+      background: Highlight;
+    }
+  }
   @scope ([data-theme="dark"]) to ([data-theme="light"]) {
-    .hw-range {
+    :is(.hw-range, .hw-range-parts) {
       --_hw-line: var(
         --hw-night-input,
         color-mix(in srgb, var(--color-night-muted) 60%, var(--color-night))

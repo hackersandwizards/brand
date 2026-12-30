@@ -104,6 +104,37 @@ const formPage = async (body: string) => {
 };
 
 test(
+  "a range in parts takes its fill on the wrapper, and each part shows its own share of it",
+  async () => {
+    const p = await formPage(
+      `<div class="hw-range-parts">${[0, 40, 80]
+        .map(
+          (from) =>
+            `<span class="hw-range-part" style="--hw-range-from: ${from}; --hw-range-to: ${Math.min(from + 40, 100)}"></span>`,
+        )
+        .join("")}<input type="range" class="hw-range" min="0" max="50" value="30"></div>`,
+    );
+    const read = () =>
+      p.$eval(".hw-range-parts", (parts) => [
+        getComputedStyle(parts).getPropertyValue("--hw-range-fill"),
+        browserDefined(parts.querySelector("input"), "range").getAttribute("style"),
+        ...[...parts.querySelectorAll(".hw-range-part")].map((part) =>
+          Math.round(
+            (100 * parseFloat(getComputedStyle(part, "::before").width)) /
+              part.getBoundingClientRect().width,
+          ),
+        ),
+      ]);
+    expect(await read()).toEqual(["60%", null, 100, 50, 0]);
+    await p.focus("input");
+    await p.keyboard.press("End");
+    expect(await read()).toEqual(["100%", null, 100, 100, 100]);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+test(
   "the count announces edits only after a pause and preserves authored invalid state",
   async () => {
     const p = await formPage(

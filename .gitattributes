@@ -32,3 +32,4 @@ applications/**/*.ai filter=lfs diff=lfs merge=lfs -text export-ignore
 /catalog/Element.astro -export-ignore
 /catalog/ElementScript.astro -export-ignore
 /catalog/element-demos.ts -export-ignore
+/catalog/player-demo.ts -export-ignore

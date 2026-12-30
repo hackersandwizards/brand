@@ -9,6 +9,7 @@ import own from "../../package.json";
 import { measurePage } from "../../scan/element-page";
 import { open } from "../../scan/browser";
 import { DEMOS } from "../../catalog/element-demos";
+import { player } from "../../catalog/player-demo";
 import { ROOT } from "../../scripts/git";
 import { brand, browser, file, only, page, targetFile } from "./elements-fixtures";
 
@@ -523,3 +524,148 @@ test("a scroll-driven animation survives a minifier without browser targets: lon
     expect([...out.matchAll(/animation:[^;}]*(scroll|view)\(/g)]).toEqual([]);
   }
 });
+
+// The slide is the largest that fits, whatever stands beside it; a narrow player keeps slide and
+// controls above the list, and no control leaves its column, both lists open at the breakpoint too.
+test(
+  "a player sets its lists beside the slide when wide and under the controls when narrow",
+  async () => {
+    const url = pathToFileURL(
+      file(
+        "player.html",
+        only(
+          `<div data-hw-scale="dense" data-hw-type="regular">${player({ open: ["contents", "transcript"] })}</div>`,
+        ),
+      ),
+    ).href;
+    const layout = async (style: string, scale = "dense") => {
+      const p = await browser.newPage();
+      await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+      await p.setViewport({ width: 1500, height: 900 });
+      await open(p, url);
+      const got = await p.$eval(
+        ".hw-player",
+        (player, css, scale) => {
+          (player as HTMLElement).style.cssText = css;
+          player.parentElement?.setAttribute("data-hw-scale", scale);
+          const rect = (q: string) =>
+            browserDefined(player.querySelector(q), q).getBoundingClientRect();
+          const [slide, main] = [rect(".hw-player-slide"), rect(".hw-player-main")];
+          const [start, end] = [
+            rect('.hw-player-panel[data-side="start"]'),
+            rect(".hw-player-panel:not([data-side])"),
+          ];
+          return {
+            slide: [Math.round(slide.width), Math.round(slide.height)],
+            beside: Math.min(slide.left - start.right, end.left - slide.right) >= 0,
+            under: Math.min(start.top - main.bottom, end.top - start.bottom) >= 0,
+            outside: [...player.querySelectorAll(".hw-player-controls button:not([role])")]
+              .filter((button) => {
+                const { left, right } = button.getBoundingClientRect();
+                return Math.min(left - main.left, main.right - right) < 0;
+              })
+              .map((button) => button.textContent),
+          };
+        },
+        style,
+        scale,
+      );
+      await p.close();
+      return got;
+    };
+    const wide = { beside: true, under: false, outside: [] };
+    expect(await layout("width: 1440px; height: 760px")).toEqual({ ...wide, slide: [800, 450] });
+    expect(await layout("width: 896px; height: 760px")).toEqual({ ...wide, slide: [256, 144] });
+    expect((await layout("width: 896px; height: 760px", "screen")).outside).toEqual([]);
+    expect(await layout("width: 390px")).toEqual({
+      slide: [390, 219],
+      beside: false,
+      under: true,
+      outside: [],
+    });
+  },
+  limit(60_000),
+);
+
+// The end card scrolls inside a short slide rather than losing its buttons, and the wide player
+// keeps its controls within the height it is given.
+test(
+  "a short player keeps its end card reachable and its controls inside",
+  async () => {
+    const p = await browser.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    await p.setViewport({ width: 1000, height: 420 });
+    await open(
+      p,
+      pathToFileURL(
+        file(
+          "short-player.html",
+          only(
+            `<div data-hw-scale="dense" style="height: 400px; width: 960px">${player({ ended: true }).replace('class="hw-player"', 'class="hw-player" style="height: 100%"')}</div>`,
+          ),
+        ),
+      ).href,
+    );
+    const { card, button, bar, end } = await p.$eval(".hw-player", (player) => {
+      player.querySelector(".hw-player-end button")?.scrollIntoView({ block: "nearest" });
+      const bottom = (q: string) =>
+        Math.round(browserDefined(player.querySelector(q), q).getBoundingClientRect().bottom);
+      return {
+        card: bottom(".hw-player-slide"),
+        button: bottom(".hw-player-end button"),
+        bar: bottom(".hw-player-bar"),
+        end: Math.round(player.getBoundingClientRect().bottom),
+      };
+    });
+    expect(button).toBeLessThanOrEqual(card);
+    expect(bar).toBeLessThanOrEqual(end);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+// One sentence with a search hit wraps as one text, not as columns around the mark.
+test(
+  "a hit marked in a transcript line leaves the sentence one running text",
+  async () => {
+    const p = await browser.newPage();
+    await open(
+      p,
+      pathToFileURL(
+        file(
+          "transcript-hit.html",
+          only(
+            '<nav class="hw-nav" data-variant="lines"><button type="button">The <mark>motor</mark>, new.</button></nav>',
+          ),
+        ),
+      ).href,
+    );
+    const gap = await p.$eval(".hw-nav button", (button) => {
+      const [hit, after] = [document.createRange(), document.createRange()];
+      for (const range of [hit, after]) range.selectNodeContents(button);
+      hit.setStart(button, 1);
+      hit.setEnd(button, 2);
+      after.setStart(button, 2);
+      return after.getBoundingClientRect().left - hit.getBoundingClientRect().right;
+    });
+    expect(gap).toBeCloseTo(0, 0);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+// A narrow player stretches its worded controls across their row, which is no drift.
+test(
+  "a player in a narrow column passes the element check",
+  async () => {
+    const r = await measurePage(
+      browser,
+      targetFile(
+        "narrow-player.html",
+        only(`<div data-hw-scale="dense" style="width: 390px">${player()}</div>`),
+      ),
+    );
+    expect(r.findings).toEqual([]);
+  },
+  limit(60_000),
+);

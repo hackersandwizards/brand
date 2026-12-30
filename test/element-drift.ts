@@ -54,4 +54,5 @@ export const DRIFT: Record<string, string> = {
   stepper: ".hw-stepper { font-size: 30px }",
   tree: ".hw-tree-row { border-radius: 0 }",
   carousel: ".hw-carousel-track { overflow-x: hidden }",
+  player: ".hw-player-bar { border-top-width: 3px }",
 };

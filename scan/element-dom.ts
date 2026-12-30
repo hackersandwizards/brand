@@ -252,6 +252,10 @@ function readElementPair(
   }
   const label = elementLabel(el);
   const findings: ElementFinding[] = [];
+  // A control that shows a word is as wide as the word or as its row stretches it.
+  const own = el.matches(".hw-icon-button[data-text]")
+    ? rules.own.filter((prop) => prop !== "width")
+    : rules.own;
   if (element === "focus-ring" && actual.own["outline-style"] === "none") {
     const want = reference.own["outline-style"];
     if (want === undefined) throw new Error("Reference style missing: focus-ring outline-style");
@@ -265,7 +269,7 @@ function readElementPair(
   }
   for (const difference of diffElementStyles(
     { actual: actual.own, reference: reference.own },
-    rules.own,
+    own,
     tolerance,
   ))
     findings.push({ element, label, ...difference });

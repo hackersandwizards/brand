@@ -106,6 +106,7 @@ const driftGroups = {
     "empty",
     "accordion",
     "carousel",
+    "player",
   ],
 };
 

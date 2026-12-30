@@ -358,7 +358,7 @@
     },
     {
       "path": "elements/elements.css",
-      "sha256": "8467d3a3d02b190024d85440114cb41b81f32c86451a668647e45b868edc36c1"
+      "sha256": "eafa484d9af46db963a920ae10de545f7f0137691a6e6acb7f95aa2747a2d98d"
     },
     {
       "path": "elements/focus.css",
@@ -366,7 +366,7 @@
     },
     {
       "path": "elements/icon-button.css",
-      "sha256": "a7c426db52f519c7551bdcab9345f2c02ec7abbb7c6f58de14d231d6034d9874"
+      "sha256": "a58801599e2db8f1b2e162e546c763ac7c1413391eea62cdf96fea93c02f80e6"
     },
     {
       "path": "elements/label.css",
@@ -450,7 +450,7 @@
     },
     {
       "path": "elements/range.css",
-      "sha256": "fd5826df35e0025083191505f7fdbb8bf0179cce1bba5b085b3c0ceab1077e8b"
+      "sha256": "15d44b279323e3099c9f4e2d99840a8ae56f1261f01e71afc91f39bb4f0b4a29"
     },
     {
       "path": "elements/error-summary.css",
@@ -458,7 +458,7 @@
     },
     {
       "path": "elements/form.ts",
-      "sha256": "9fb141d3ac33c306232ad019d7c14c68cb462dd3f2d50e63b7bac2650cbba1fe"
+      "sha256": "abde0003245ed4548f2e44c100eb700462725713902ec61887ad87ace32011fc"
     },
     {
       "path": "elements/facts.css",
@@ -538,7 +538,7 @@
     },
     {
       "path": "elements/nav.css",
-      "sha256": "1d863a18739fe8447a0bb9b318d4f086c91f523c4bf8608f5a35e95ad3f5d3c0"
+      "sha256": "e68ceb3c6313288ee00de3297835db3cda0dc1fae971fb7326defae8134f08f5"
     },
     {
       "path": "elements/list-filter.css",
@@ -622,7 +622,11 @@
     },
     {
       "path": "elements/carousel.css",
-      "sha256": "d83f04f91852d373ab22c51a8469791136881a913e95d54cff8952125dbf0131"
+      "sha256": "5b35371c7606f59a21cac43ea684419fbb5af1f7c80452996ccec7261d1b81b4"
+    },
+    {
+      "path": "elements/player.css",
+      "sha256": "2d49c7933ef26f8573950e811cf828043ccbd3619ab2a6e2cc60e040357e3118"
     },
     {
       "path": "elements/command.css",
@@ -678,7 +682,7 @@
     },
     {
       "path": "elements/tooltip.css",
-      "sha256": "0940767412b334a7f011e7699fac23852462989d8428a2f0a13ab23a2abc7eb4"
+      "sha256": "376c74b81cd39f85fe5466797aec5e438f0807c5128293d3fa5b1ce103b979e3"
     },
     {
       "path": "elements/tree.css",
@@ -686,7 +690,7 @@
     },
     {
       "path": "elements/chosen.css",
-      "sha256": "9237c7fe25b2e9be49e2a4ba5af4c4425d5448d05580a466aadb223279ea80fb"
+      "sha256": "c2bede76f2833a919615da9e3410b23f6f7e9585f98757b2231cd5e6770aea91"
     },
     {
       "path": "elements/sr-only.css",
@@ -694,7 +698,7 @@
     },
     {
       "path": "elements/touch.css",
-      "sha256": "8a1d51ef86fe918ad2c6a2b43c221b4cd026ba89f57c646169022e5c2650c1ad"
+      "sha256": "ba34da24626f9477f73a2fea10125362f02e73a089058974bc7d22ac23059380"
     },
     {
       "path": "elements/skip-link.css",

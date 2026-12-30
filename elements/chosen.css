@@ -1,5 +1,6 @@
 /* The chosen fill: the one value picked among several, the same in every control that offers a
-   pick (hw-choice, hw-segmented, hw-icon-button with aria-pressed). Teal-dark with white text; on
+   pick (hw-choice, hw-segmented, hw-icon-button with aria-pressed, a quiet word aside, whose
+   several toggles in one row take the accent's wash instead). Teal-dark with white text; on
    night teal-night with night text (7.4:1). Each of those files imports this one and reads
    --_hw-chosen for the fill and --_hw-on-chosen for the text on it. */
 

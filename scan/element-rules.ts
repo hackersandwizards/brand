@@ -66,6 +66,7 @@ export const ELEMENTS: Record<string, string> = {
   stepper: ".hw-stepper",
   tree: ".hw-tree",
   carousel: ".hw-carousel",
+  player: ".hw-player",
 };
 /** The elements a file of another name holds. */
 const FILE_OF: Record<string, string> = { "focus-ring": "focus", drawer: "dialog" };

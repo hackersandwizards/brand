@@ -5,7 +5,7 @@ priority: 1
 order: 900
 owner: Ada
 area: brand
-evidence: "30.12.2026: os docs/agent-work/2026-12-30-webcast-player (internal) draws its own buttons, arrows, seek bar and lists; brand has icon-button, range, segmented, row, nav, search, but no media player."
+evidence: "30.12.2026: hw-player holds frame, caption and end card; its controls are hw-range with parts, hw-icon-button, hw-carousel-controls, hw-menu, hw-nav and hw-search, each extended by settings. Blind review in four rounds, eight reviews each from round 2. Open: release tag, and the slide engine drawing its narrated deck from them."
 ---
 
 # The player's elements come from brand

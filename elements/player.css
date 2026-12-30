@@ -1,0 +1,263 @@
+/* The player: a narrated deck or a recording with its slide, its caption, one row of controls and
+   the lists beside it. It draws the frame and the caption alone; every control in it is another
+   element, used as it is: the seek bar hw-range in hw-range-parts; play, the jumps, captions, copy
+   link, full screen and the toggles of the two lists hw-icon-button (quiet, play
+   data-on="picture", a word data-text; hw-player-word is a word the narrow form shows and the wide
+   one leaves to the tooltip); the speed an hw-icon-button data-text opening an hw-menu;
+   the slides hw-carousel-controls with their count; the lists an hw-nav (contents) and an hw-nav
+   data-variant="lines" (transcript) under an hw-search; each icon's name an hw-tooltip.
+
+   It follows its own width. From 56rem it fills its container's height, the slide as large as the
+   room allows, a panel at its left (data-side="start") and one at its right, each scrolling alone;
+   a [hidden] panel gives the slide its room. Below 75rem the surface opens one list at a time, so
+   the slide stays large. Narrower than 56rem the parts stack, and slide and controls stay in view
+   while a list scrolls under them on a phone held upright. hw-player-end
+   stands in the slide in place of the picture once the recording has ended, the caption then
+   empty. The caption keeps room for two lines, empty too, so the slide stands still while its
+   sentences are split to fit them; captions switched off hide it. The page ground, controls and panels raised on white (night: night-2).
+
+   Markup: <div class="hw-player" role="region" aria-label="…"><div class="hw-player-body">
+             <div class="hw-player-main">
+               <div class="hw-player-stage"><div class="hw-player-slide">slide | <div class="hw-player-end">…</div></div></div>
+               <p class="hw-player-caption">…</p>
+               <div class="hw-player-bar"><div class="hw-range-parts">…</div>
+                 <div class="hw-player-controls">
+                   <div class="hw-player-group">back, play, forward</div>
+                   <span class="hw-player-time">0:47 / 1:10</span>
+                   <div class="hw-carousel-controls">…</div>
+                   <div class="hw-player-group" data-group="tools">speed, captions, link, full screen</div>
+                   <div class="hw-player-group" data-group="lists">contents, transcript</div></div></div></div>
+             <aside class="hw-player-panel" data-side="start" aria-label="Contents">hw-nav</aside>
+             <aside class="hw-player-panel" aria-label="Transcript">hw-search, hw-nav</aside></div></div>
+
+   Settings:
+     --hw-player-ratio  the slide's shape, 16 / 9
+     --hw-corner-sm     the slide's corner
+     --hw-hairline      the lines' width */
+
+@layer properties, theme, base, components, utilities;
+@layer components {
+  .hw-player {
+    --_hw-ground: var(--background, var(--color-bg));
+    --_hw-raised: var(--color-white);
+    --_hw-text: var(--foreground, var(--color-ink));
+    --_hw-quiet: var(--hw-muted, var(--color-muted));
+    --_hw-line: var(--border, var(--color-border));
+    /* Two lines at 1.45 and the padding. */
+    --_hw-caption: calc(2.9 * var(--type-body-size) + 1.5rem);
+    container: hw-player / inline-size;
+    color: var(--_hw-text);
+    background: var(--_hw-ground);
+  }
+  .hw-player-main {
+    background: var(--_hw-ground);
+  }
+  .hw-player-slide {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: var(--hw-player-ratio, 16 / 9);
+    border: solid var(--_hw-line);
+    border-width: 0 0 var(--hw-hairline, 1px);
+    overflow: clip;
+    background: var(--_hw-raised);
+  }
+  .hw-player-slide > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .hw-player-slide > :is(img, svg, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .hw-player-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 1rem;
+    overflow: auto;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    background: var(--_hw-raised);
+  }
+  .hw-player-end > :is(h2, h3, p) {
+    max-width: 34rem;
+    margin: 0;
+  }
+  .hw-player-end > :is(h2, h3) {
+    font: var(--type-h2-weight) var(--type-h2-size) / var(--type-h2-line-height)
+      var(--type-h2-family);
+    letter-spacing: var(--type-h2-tracking);
+    word-spacing: var(--type-h2-word-spacing);
+    text-wrap: balance;
+  }
+  .hw-player-end > p {
+    font-size: var(--type-body-size);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .hw-player-caption {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: var(--_hw-caption);
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: var(--type-body-size);
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .hw-player-caption[hidden] {
+    display: none;
+  }
+  /* The preview stands over the slide, so the line being read stays free. */
+  .hw-player-caption:not([hidden]) + .hw-player-bar .hw-range-tip {
+    bottom: calc(100% + var(--_hw-caption));
+  }
+  .hw-player-bar {
+    border-top: var(--hw-hairline, 1px) solid var(--_hw-line);
+    padding: 0.25rem 1rem 0.75rem;
+    background: var(--_hw-raised);
+  }
+  .hw-player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+  }
+  .hw-player-controls > .hw-carousel-controls {
+    margin: 0;
+  }
+  .hw-player-group {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .hw-player-end > .hw-player-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .hw-player-group[data-group] {
+    flex-flow: wrap;
+    flex-basis: 100%;
+    gap: 0.5rem;
+  }
+  .hw-player-group[data-group] > [data-text] {
+    flex: 1 0 auto;
+  }
+  .hw-player-time {
+    font-size: var(--text-ui, var(--type-small-size));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--_hw-quiet);
+  }
+  .hw-player-panel {
+    box-sizing: border-box;
+    border-top: var(--hw-hairline, 1px) solid var(--_hw-line);
+    padding: 1rem 1rem 1.5rem;
+    background: var(--_hw-raised);
+  }
+  .hw-player-panel[hidden] {
+    display: none;
+  }
+  .hw-player-panel .hw-search {
+    margin-bottom: 0.75rem;
+  }
+  /* Only where the slide is small enough to leave the list its room. */
+  @media (height >= 44rem) {
+    @container hw-player (width < 30rem) {
+      .hw-player-main {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+    }
+  }
+  /* The end card and the empty caption's room read as one surface. */
+  @container hw-player (width < 56rem) {
+    .hw-player-slide:has(> .hw-player-end) {
+      border-color: transparent;
+    }
+    .hw-player-main:has(.hw-player-end) > .hw-player-caption {
+      background: var(--_hw-raised);
+    }
+  }
+  @container hw-player (width >= 56rem) {
+    .hw-player-body {
+      --_hw-caption: calc(2.9 * var(--type-lead-size) + 1.5rem);
+      display: flex;
+      height: 100%;
+    }
+    .hw-player-main {
+      display: grid;
+      flex: 1;
+      grid-template-rows: minmax(8rem, 1fr) auto auto;
+      min-width: 0;
+    }
+    .hw-player-stage {
+      container-type: size;
+      display: grid;
+      place-items: center;
+      margin: 1.5rem 1.5rem 0;
+    }
+    .hw-player-slide {
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 0;
+      width: min(100cqw, 100cqh * (var(--hw-player-ratio, 16 / 9)));
+      border-width: var(--hw-hairline, 1px);
+      border-radius: var(--hw-corner-sm, var(--radius-sm));
+    }
+    .hw-player-caption {
+      padding-inline: 10%;
+      font-size: var(--type-lead-size);
+    }
+    .hw-player-bar {
+      padding: 0.5rem 1.5rem 1rem;
+    }
+    .hw-player-controls {
+      justify-content: flex-start;
+      column-gap: 0.75rem;
+    }
+    .hw-player-group[data-group] {
+      flex-basis: auto;
+      gap: 0.25rem;
+    }
+    .hw-player-group[data-group="tools"] {
+      margin-inline-start: auto;
+    }
+    .hw-player-group[data-group] > [data-text] {
+      flex: none;
+    }
+    .hw-player-word {
+      display: none;
+    }
+    .hw-player-panel {
+      flex: none;
+      width: 20rem;
+      overflow: auto;
+      border-top: 0;
+      border-left: var(--hw-hairline, 1px) solid var(--_hw-line);
+    }
+    .hw-player-panel[data-side="start"] {
+      order: -1;
+      width: 17rem;
+      border-right: var(--hw-hairline, 1px) solid var(--_hw-line);
+      border-left: 0;
+    }
+  }
+  @scope ([data-theme="dark"]) to ([data-theme="light"]) {
+    .hw-player {
+      --_hw-ground: var(--hw-night-background, var(--color-night));
+      --_hw-raised: var(--color-night-2);
+      --_hw-text: var(--hw-night-foreground, var(--color-night-ink));
+      --_hw-quiet: var(--color-night-muted);
+      --_hw-line: var(--hw-night-border, var(--white-line));
+    }
+  }
+}
