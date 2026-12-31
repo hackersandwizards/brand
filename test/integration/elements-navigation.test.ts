@@ -97,6 +97,34 @@ test(
 );
 
 test(
+  "a line's count stands at the end of its row, beside the sentence, and a line without one stays running text",
+  async () => {
+    const sentence = "When factories got <mark>electricity</mark>, most did the obvious thing.";
+    const line = `<ol><li><button type="button"><span>${sentence}</span> <span class="hw-nav-count">0:19</span></button></li><li><button type="button">${sentence}</button></li></ol>`;
+    const p = await browser.newPage();
+    await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+    const nav = `<div data-hw-scale="dense" style="width: 260px"><nav class="hw-nav" data-variant="lines">${line}</nav></div>`;
+    await open(p, pathToFileURL(file("line-count.html", only(nav))).href);
+    const row = await p.$eval("button", (button) => {
+      const rect = (part: string) =>
+        browserDefined(button.querySelector(part), part).getBoundingClientRect();
+      const [text, count] = [rect("span"), rect(".hw-nav-count")];
+      const box = button.getBoundingClientRect();
+      return {
+        beside: count.left >= text.right,
+        end: Math.round(box.right - count.right),
+        middle: Math.round((count.top + count.bottom - box.top - box.bottom) / 2),
+      };
+    });
+    expect(row).toEqual({ beside: true, end: 8, middle: 0 });
+    const plain = await p.$eval("li:last-child button", (b) => getComputedStyle(b).display);
+    expect(plain).toBe("block");
+    await p.close();
+  },
+  limit(30_000),
+);
+
+test(
   "a nav section holding the current page drops its fill; one marked alone keeps it; the ring sits inside",
   async () => {
     const body = `<div data-hw-scale="dense"><nav class="hw-nav" id="held"><ul><li><a href="#" aria-current="true">S</a><ul><li><a href="#" aria-current="page">P</a></li></ul></li></ul></nav><nav class="hw-nav" id="alone"><ul><li><a href="#" aria-current="true">S</a></li></ul></nav></div>`;

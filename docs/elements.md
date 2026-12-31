@@ -98,7 +98,7 @@ while its menu holds the current page), which the element styles as an item. A l
 through one page instead of between pages (a recording's contents, its transcript) takes a button
 without a class in each item; `hw-nav-mark` before the words holds the tick of an entry already seen
 (`data-state="done"`), a caption takes its count as well, and `data-variant="lines"` sets sentences
-that wrap. A
+that wrap, one with a count (a search hit's time) in a `<span>` beside it. A
 space's tree is `expert/components/SpaceNavTree.astro` over `buildSpaceTree(base, entries, title)`
 from `expert/components/space-nav.ts`, the entry `{ id, data: { order? } }`; your app keeps only
 its collection query.

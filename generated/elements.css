@@ -2806,8 +2806,10 @@
     gap: 0.25rem;
   }
   .hw-nav[data-variant="lines"] :is(a, button:not([class])) {
-    display: block;
     padding-block: 0.375rem;
+  }
+  .hw-nav[data-variant="lines"] :is(a, button:not([class])):not(:has(> .hw-nav-count)) {
+    display: block;
   }
   .hw-nav[data-variant="lines"]
     :is(a, button:not([class]))[aria-current]:not([aria-current="false"]) {

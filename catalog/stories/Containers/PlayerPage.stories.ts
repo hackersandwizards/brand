@@ -9,4 +9,5 @@ export const SeekPreview = { args: { open: [], preview: true } };
 export const Paused = { args: { state: "paused" } };
 export const Ended = { args: { state: "ended" } };
 export const TranscriptAlone = { args: { open: ["transcript"] } };
+export const TranscriptSearch = { args: { open: ["transcript"], search: true } };
 export const Muted = { args: { sound: "unmute" } };

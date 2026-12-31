@@ -15,7 +15,8 @@
    reader has finished (a slide seen, a lesson done), beside an hw-sr-only word that says so.
    data-variant="lines" is a list of running text to jump into (a transcript): the item keeps its
    weight when current, so no line breaks anew, and stands further from the next; a <mark> in it is
-   a search hit (highlight.css), in the full foreground.
+   a search hit (highlight.css), in the full foreground. A line with a count (a hit's time) holds
+   its sentence in a <span>, so the count stands at the row's end beside it.
    A nested list sits under its parent behind a guide line, up to four levels; a branch is a
    <details class="hw-disclosure"> whose <summary> takes the item's measures. A <nav>, links and
    lists, never role="tree". On night the expert set's night roles.
@@ -135,8 +136,10 @@
     gap: 0.25rem;
   }
   .hw-nav[data-variant="lines"] :is(a, button:not([class])) {
-    display: block;
     padding-block: 0.375rem;
+  }
+  .hw-nav[data-variant="lines"] :is(a, button:not([class])):not(:has(> .hw-nav-count)) {
+    display: block;
   }
   .hw-nav[data-variant="lines"]
     :is(a, button:not([class]))[aria-current]:not([aria-current="false"]) {

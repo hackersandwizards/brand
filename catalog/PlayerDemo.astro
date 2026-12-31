@@ -11,8 +11,9 @@ interface Props {
   state?: PlayerState;
   preview?: boolean;
   sound?: "mute" | "unmute";
+  search?: boolean;
 }
-const { night = false, open, state, preview, sound } = Astro.props;
+const { night = false, open, state, preview, sound, search } = Astro.props;
 const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
 ---
 
@@ -27,7 +28,7 @@ const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
     <img src={`${logos}wordmark${night ? "-night" : ""}.svg`} alt="hackers&wizards" />
     <p class="title">New motor, old mill</p>
   </div>
-  <Fragment set:html={player({ open, state, preview, sound })} />
+  <Fragment set:html={player({ open, state, preview, sound, search })} />
 </div>
 <ElementScript />
 

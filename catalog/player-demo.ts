@@ -80,6 +80,13 @@ const LINES = [
   "The investors lost. The lines stayed.",
 ];
 const SPOKEN = 8;
+/** What a search for "motor" leaves of the lines, each with its time. */
+const HITS = [
+  [0, "0:00"],
+  [1, "0:03"],
+  [3, "0:15"],
+  [4, "0:25"],
+] as const;
 const picture = `<svg data-theme="light" viewBox="0 0 1440 810" role="img" aria-label="1825: laughed at. 1830: more than twice as fast."><g id="pl-slide"><rect width="1440" height="810" style="fill: var(--color-white)"/><g style="font-family: var(--font-mono); font-weight: 700; text-anchor: middle"><text x="720" y="250" style="fill: var(--color-teal-dark); font-size: 26px; font-weight: 500; letter-spacing: 0.06em">THE RAILWAY</text><text x="720" y="370" style="fill: var(--color-ink); font-size: 76px; letter-spacing: -0.03em">1825: laughed at.</text><text x="720" y="460" style="fill: var(--color-teal); font-size: 76px; letter-spacing: -0.03em">1830: more than twice as fast.</text></g><text x="720" y="570" style="fill: var(--color-muted); font: 400 32px var(--font-sans); text-anchor: middle">Stagecoach: four hours. Train: one hour 45 minutes.</text></g></svg>`;
 const tip = (id: string, text: string) =>
   `<span id="pl-${id}" role="tooltip" popover="manual" class="hw-tooltip">${text}</span>`;
@@ -103,8 +110,18 @@ const contents = (now: number) =>
         })
         .join("")}</ol>`,
   ).join("")}</nav>`;
-const transcript = (now: number) =>
-  `<div class="hw-search"><input class="hw-field" type="search" aria-label="Search the transcript" placeholder="Search the transcript"></div><nav class="hw-nav" data-variant="lines" aria-label="Transcript"><ol>${LINES.map((line, i) => `<li><button type="button"${i === now ? ' aria-current="true"' : ""}>${line}</button></li>`).join("")}</ol></nav>`;
+const lines = (now: number) =>
+  LINES.map(
+    (line, i) =>
+      `<li><button type="button"${i === now ? ' aria-current="true"' : ""}>${line}</button></li>`,
+  );
+const hits = () =>
+  HITS.map(
+    ([i, time]) =>
+      `<li><button type="button"><span>${(LINES[i] ?? "").replaceAll("motor", "<mark>motor</mark>")}</span> <span class="hw-nav-count">${time}</span></button></li>`,
+  );
+const transcript = (now: number, search: boolean) =>
+  `<div class="hw-search"><input class="hw-field" type="search" aria-label="Search the transcript" placeholder="Search the transcript"${search ? ' value="motor"' : ""}></div><nav class="hw-nav" data-variant="lines" aria-label="Transcript"><ol>${(search ? hits() : lines(now)).join("")}</ol></nav>`;
 const playerEnd = `<div class="hw-player-end"><h2>Where is your old mill?</h2><p>Name one step in your delivery process that is still built around people typing the code. That is where a factory starts.</p><div class="hw-player-group"><button type="button" class="hw-button">Watch again</button><button type="button" class="hw-button" data-variant="secondary">Copy link</button></div></div>`;
 
 // What the states of the sample differ in.
@@ -135,27 +152,32 @@ export type PlayerState = keyof typeof STATES;
 const SOUND = { mute: "Mute (M)", unmute: "Unmute (M)" };
 type PlayerList = "contents" | "transcript";
 
+const seekBar = (at: number, preview: boolean) =>
+  `<div class="hw-range-parts" style="--hw-range-fill: ${at}%">${DECK.map(({ from, to }) => `<span class="hw-range-part" style="--hw-range-from: ${from}; --hw-range-to: ${to}"></span>`).join("")}<input type="range" class="hw-range" aria-label="Position" min="0" max="100" value="${at}"><span class="hw-tooltip hw-range-tip" style="--hw-range-at: 70"${preview ? "" : " hidden"}><svg viewBox="0 0 1440 810" aria-hidden="true"><use href="#pl-slide"/></svg>0:49 · 1825: laughed at</span></div>`;
+
 /** The player in one state, playing or paused at 0:47 of 1:10 or ended, with the lists `open` names;
- *  `preview` shows the seek bar's preview as under a pointer, `sound` what its button does. */
+ *  `preview` shows the seek bar's preview as under a pointer, `sound` what its button does,
+ *  `search` the transcript searched for a word. */
 export const player = ({
   state = "playing",
   open = ["contents"],
   preview = false,
   sound = "mute",
+  search = false,
 }: {
   state?: PlayerState;
   open?: PlayerList[];
   preview?: boolean;
   sound?: keyof typeof SOUND;
+  search?: boolean;
 } = {}) => {
   const now = STATES[state];
   const over = state === "ended";
-  const seek = `<div class="hw-range-parts" style="--hw-range-fill: ${now.at}%">${DECK.map(({ from, to }) => `<span class="hw-range-part" style="--hw-range-from: ${from}; --hw-range-to: ${to}"></span>`).join("")}<input type="range" class="hw-range" aria-label="Position" min="0" max="100" value="${now.at}"><span class="hw-tooltip hw-range-tip" style="--hw-range-at: 70"${preview ? "" : " hidden"}><svg viewBox="0 0 1440 810" aria-hidden="true"><use href="#pl-slide"/></svg>0:49 · 1825: laughed at</span></div>`;
   const transport = `<div class="hw-player-group">${control("back", "Back 10 seconds (J)")}<button type="button" class="hw-icon-button" data-on="picture" aria-label="${now.toggle}" aria-describedby="pl-play">${now.icon}</button>${tip("play", `${now.toggle} (Space)`)}${control("forward", "Forward 10 seconds (L)", over)}</div>`;
   const slides = `<div class="hw-carousel-controls" role="group" aria-label="Slides"><div class="hw-carousel-tray">${step("previous", "Left arrow")}<span class="hw-carousel-count">${now.slide} / 6</span>${step("next", "Right arrow", over)}</div></div>`;
   const speed = `<button type="button" class="hw-icon-button" data-variant="quiet" data-text popovertarget="pl-speed" aria-haspopup="menu" aria-expanded="false" aria-label="Speed: 1×">1×</button><div popover id="pl-speed" role="menu" class="hw-menu" aria-label="Speed">${speeds.map((s) => `<button type="button" role="menuitemradio" aria-checked="${s === "1×"}" class="hw-menu-item">${s}</button>`).join("")}</div>`;
   const tools = `<div class="hw-player-group" data-group="tools">${speed}${word("Captions", true, ICONS.captions)}${control(sound, SOUND[sound])}${control("link", "Copy link to this moment (S)")}${control("full", "Full screen (F)")}</div>`;
   const lists = `<div class="hw-player-group" data-group="lists">${word("Contents", open.includes("contents"))}${word("Transcript", open.includes("transcript"))}</div>`;
   const hide = (list: PlayerList) => (open.includes(list) ? "" : " hidden");
-  return `<div class="hw-player" data-sticky${state === "playing" ? " data-playing" : ""} role="region" lang="en" aria-label="New motor, old mill"><div class="hw-player-body"><div class="hw-player-main"><div class="hw-player-stage"><div class="hw-player-slide">${now.stage}</div></div><p class="hw-player-caption">${LINES[now.line] ?? ""}</p><div class="hw-player-bar">${seek}<div class="hw-player-controls">${transport}<span class="hw-player-time">${now.time} / 1:10</span>${slides}${tools}${lists}</div></div></div><aside class="hw-player-panel" data-side="start" aria-label="Contents"${hide("contents")}>${contents(over ? 6 : 4)}</aside><aside class="hw-player-panel" aria-label="Transcript"${hide("transcript")}>${transcript(now.line)}</aside></div></div>`;
+  return `<div class="hw-player" data-sticky${state === "playing" ? " data-playing" : ""} role="region" lang="en" aria-label="New motor, old mill"><div class="hw-player-body"><div class="hw-player-main"><div class="hw-player-stage"><div class="hw-player-slide">${now.stage}</div></div><p class="hw-player-caption">${LINES[now.line] ?? ""}</p><div class="hw-player-bar">${seekBar(now.at, preview)}<div class="hw-player-controls">${transport}<span class="hw-player-time">${now.time} / 1:10</span>${slides}${tools}${lists}</div></div></div><aside class="hw-player-panel" data-side="start" aria-label="Contents"${hide("contents")}>${contents(over ? 6 : 4)}</aside><aside class="hw-player-panel" aria-label="Transcript"${hide("transcript")}>${transcript(now.line, search)}</aside></div></div>`;
 };
