@@ -19,11 +19,14 @@
    switched off hide it. The page ground, controls and panels raised on white (night: night-2).
 
    In a window lower than 30rem, a phone held sideways, a player from 36rem wide, one embedded in an
-   article included, takes one form at every width: the slide is as tall as the window, caption and controls lie over its lower edge, the
-   caption above the controls, and the lists stand below. data-playing, which the surface sets on
-   hw-player while it plays, then hides the controls: no tap meets them, so it reaches the slide and
-   pauses; a keyboard's focus in them and a mouse over the player bring them back. The end card
-   takes the slide's width and stands above the controls, never under them.
+   article included, takes one form at every width: the slide is as tall as the window, caption and
+   controls lie over its lower edge, the caption above the controls, and the lists stand below.
+   data-playing, which the surface sets on hw-player while it plays, then hides the controls: no tap
+   meets them, so it reaches the slide and pauses; a keyboard's focus in them and a mouse over the
+   player bring them back. The end card takes the slide's width and stands above the controls, never
+   under them. The seek preview shows its words alone there: a picture above them could leave a
+   player this low. Elsewhere the picture is at most 7.375rem high, so a slide taller than 3:2 is
+   shown whole and narrower.
 
    Markup: <div class="hw-player" role="region" aria-label="…"><div class="hw-player-body">
              <div class="hw-player-main">
@@ -138,6 +141,10 @@
     padding: 0.25rem 0.75rem 0.75rem;
     background: var(--_hw-raised);
   }
+  .hw-player-bar .hw-range-tip > :is(img, svg) {
+    max-height: 7.375rem;
+    object-fit: contain;
+  }
   .hw-player-controls {
     display: flex;
     flex-wrap: wrap;
@@ -216,7 +223,7 @@
         display: grid;
         flex: 1;
         /* The seek preview's height, which stands over this row alone once captions are off. */
-        grid-template-rows: minmax(9rem, 1fr) auto auto;
+        grid-template-rows: minmax(10rem, 1fr) auto auto;
         min-width: 0;
       }
       .hw-player-stage {
@@ -311,6 +318,9 @@
         position: relative;
         grid-area: 3 / 1;
         padding-bottom: 0.5rem;
+      }
+      .hw-player-bar .hw-range-tip > :is(img, svg) {
+        display: none;
       }
       .hw-player[data-playing] .hw-player-bar:not(:has(:is(:focus-visible, [data-hw-focus]))) {
         position: absolute;

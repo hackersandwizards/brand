@@ -141,14 +141,14 @@ toggle with `hidden` on its panel, `aria-current` on the slide and the line that
 `data-playing` on `hw-player` while it plays: in a window lower than 30rem, such as a phone held
 sideways, slide, caption and controls then share the window's height, and the controls show while
 the attribute is absent. A player embedded in an article takes this form too, from 36rem of its own
-width. Let a click on `hw-player-stage` play and pause, and drop a header above the player at that
-height, so the slide has the whole window. Below 75rem of its own width, open one panel at a time:
-the slide stays large, and under 56rem the lists stack below the controls. Set `data-sticky` where
-the page itself scrolls it, never in a scrolling pane of your own: on a phone held upright the slide
-and controls then stay in view above the list. Where it fills a window, set `--hw-player-height:
-100dvh`, or `0px` in a stretching row under a header, never `height`: in a low window it then grows
-and the page scrolls. Set `data-hw-type="regular"` beside the `dense` scale, so its words keep the
-14 px of UI text.
+width. The seek preview shows its words without the picture there. Let a click on `hw-player-stage`
+play and pause, and drop a header above the player at that height, so the slide has the whole
+window. Below 75rem of its own width, open one panel at a time: the slide stays large, and under
+56rem the lists stack below the controls. Set `data-sticky` where the page itself scrolls it, never
+in a scrolling pane of your own: on a phone held upright the slide and controls then stay in view
+above the list. Where it fills a window, set `--hw-player-height: 100dvh`, or `0px` in a stretching
+row under a header, never `height`: in a low window it then grows and the page scrolls. Set
+`data-hw-type="regular"` beside the `dense` scale, so its words keep the 14 px of UI text.
 
 ## Night for a light-token surface
 

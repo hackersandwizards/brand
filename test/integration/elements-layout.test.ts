@@ -934,7 +934,8 @@ async function playerPage(
         void document.querySelector(".hw-player")?.requestFullscreen();
       });
     });
-    await p.click(".hw-player-slide");
+    // Its top corner: in the lowest windows the controls cover its middle.
+    await p.click(".hw-player-slide", { offset: { x: 20, y: 20 } });
     await p.waitForFunction(() => document.fullscreenElement !== null);
   };
   return { p, box, under, fillScreen, close: () => context.close() };
@@ -1122,6 +1123,8 @@ test.each([
 test.each([
   [667, 330],
   [844, 330],
+  [640, 240],
+  [667, 260],
   [1000, 240],
 ] as const)(
   "a seek preview with a long title stays inside a player of %i by %i, on the page and in full screen",
@@ -1141,12 +1144,33 @@ test.each([
   limit(30_000),
 );
 
-test(
-  "a wide player with its captions off has room for the seek preview at its least height",
-  async () => {
+test.each([
+  [844, 479, false],
+  [844, 480, true],
+  [390, 844, true],
+] as const)(
+  "the seek preview in a window of %i by %i shows its picture: %s",
+  async (width, height, picture) => {
+    const { p, close } = await playerPage([width, height], { state: "paused", preview: true });
+    expect(await p.$eval(".hw-range-tip svg", (svg) => svg.checkVisibility())).toBe(picture);
+    await close();
+  },
+  limit(30_000),
+);
+
+test.each(["16:9", "3:2", "4:3", "9:16"])(
+  "a wide player with its captions off has room for the seek preview of a %s slide at its least height",
+  async (ratio) => {
     const { p, box, close } = await playerPage([896, 900], { preview: true });
     await p.addStyleTag({ content: ".hw-player { --hw-player-height: 0px }" });
     await p.$eval(".hw-player-caption", (caption) => caption.toggleAttribute("hidden", true));
+    await p.$eval(
+      ".hw-range-tip svg",
+      (svg, box) => {
+        svg.setAttribute("viewBox", box);
+      },
+      `0 0 ${ratio.replace(":", " ")}`,
+    );
     // The scale with the largest words in the preview.
     await p.$eval("[data-hw-scale]", (el) => el.setAttribute("data-hw-scale", "stage"));
     expect((await box(".hw-range-tip"))[1]).toBeGreaterThanOrEqual(0);

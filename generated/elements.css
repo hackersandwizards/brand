@@ -5067,6 +5067,10 @@
     padding: 0.25rem 0.75rem 0.75rem;
     background: var(--_hw-raised);
   }
+  .hw-player-bar .hw-range-tip > :is(img, svg) {
+    max-height: 7.375rem;
+    object-fit: contain;
+  }
   .hw-player-controls {
     display: flex;
     flex-wrap: wrap;
@@ -5143,7 +5147,7 @@
       .hw-player-main {
         display: grid;
         flex: 1;
-        grid-template-rows: minmax(9rem, 1fr) auto auto;
+        grid-template-rows: minmax(10rem, 1fr) auto auto;
         min-width: 0;
       }
       .hw-player-stage {
@@ -5236,6 +5240,9 @@
         position: relative;
         grid-area: 3 / 1;
         padding-bottom: 0.5rem;
+      }
+      .hw-player-bar .hw-range-tip > :is(img, svg) {
+        display: none;
       }
       .hw-player[data-playing] .hw-player-bar:not(:has(:is(:focus-visible, [data-hw-focus]))) {
         position: absolute;
