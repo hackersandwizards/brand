@@ -1080,6 +1080,20 @@ test.each([
 );
 
 test(
+  "in a low window a slide laid out larger and scaled down leaves the controls in view",
+  async () => {
+    const { p, box, close } = await playerPage([932, 430], { state: "paused" });
+    await p.$eval(".hw-player-slide", (slide) => {
+      slide.innerHTML = `<div style="width: 1440px; height: 810px; transform: scale(${430 / 810}); transform-origin: 0 0"></div>`;
+    });
+    expect((await box(".hw-player-slide"))[3]).toBe(430);
+    expect((await box(".hw-player-bar"))[3]).toBe(430);
+    await close();
+  },
+  limit(30_000),
+);
+
+test(
   "a player that fills a low screen keeps the slide, the caption and the hidden controls",
   async () => {
     const { p, box, under, fillScreen, close } = await playerPage([667, 390], { state: "playing" });

@@ -295,6 +295,7 @@
         isolation: isolate;
       }
       .hw-player-slide {
+        min-height: 0;
         width: min(100%, 100dvh * (var(--hw-player-ratio, 16 / 9)));
         border: 0;
       }
