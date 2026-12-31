@@ -2262,6 +2262,9 @@
     );
     z-index: 1;
     width: min(12rem, 100%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     translate: -50% 0;
     pointer-events: none;
   }
@@ -5140,7 +5143,7 @@
       .hw-player-main {
         display: grid;
         flex: 1;
-        grid-template-rows: minmax(10rem, 1fr) auto auto;
+        grid-template-rows: minmax(9rem, 1fr) auto auto;
         min-width: 0;
       }
       .hw-player-stage {

@@ -18,8 +18,8 @@
    lines, empty too, so the slide stands still while its sentences are split to fit them; captions
    switched off hide it. The page ground, controls and panels raised on white (night: night-2).
 
-   In a window lower than 30rem, a phone held sideways, a player from 36rem wide takes one form at
-   every width: the slide is as tall as the window, caption and controls lie over its lower edge, the
+   In a window lower than 30rem, a phone held sideways, a player from 36rem wide, one embedded in an
+   article included, takes one form at every width: the slide is as tall as the window, caption and controls lie over its lower edge, the
    caption above the controls, and the lists stand below. data-playing, which the surface sets on
    hw-player while it plays, then hides the controls: no tap meets them, so it reaches the slide and
    pauses; a keyboard's focus in them and a mouse over the player bring them back. The end card
@@ -216,7 +216,7 @@
         display: grid;
         flex: 1;
         /* The seek preview's height, which stands over this row alone once captions are off. */
-        grid-template-rows: minmax(10rem, 1fr) auto auto;
+        grid-template-rows: minmax(9rem, 1fr) auto auto;
         min-width: 0;
       }
       .hw-player-stage {

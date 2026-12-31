@@ -928,7 +928,16 @@ async function playerPage(
       return browserDefined(met, "element under the tap").closest("button, .hw-player-slide")
         ?.className;
     });
-  return { p, box, under, close: () => context.close() };
+  const fillScreen = async () => {
+    await p.evaluate(() => {
+      document.addEventListener("click", () => {
+        void document.querySelector(".hw-player")?.requestFullscreen();
+      });
+    });
+    await p.click(".hw-player-slide");
+    await p.waitForFunction(() => document.fullscreenElement !== null);
+  };
+  return { p, box, under, fillScreen, close: () => context.close() };
 }
 const CAPTIONS = '[data-group="tools"] > [aria-pressed]';
 
@@ -1072,14 +1081,8 @@ test.each([
 test(
   "a player that fills a low screen keeps the slide, the caption and the hidden controls",
   async () => {
-    const { p, box, under, close } = await playerPage([667, 390], { state: "playing" });
-    await p.evaluate(() => {
-      document.addEventListener("click", () => {
-        void document.querySelector(".hw-player")?.requestFullscreen();
-      });
-    });
-    await p.tap(".hw-player-slide");
-    await p.waitForFunction(() => document.fullscreenElement !== null);
+    const { p, box, under, fillScreen, close } = await playerPage([667, 390], { state: "playing" });
+    await fillScreen();
     const [width, height] = await p.evaluate(() => [innerWidth, innerHeight] as const);
     expect(await box(".hw-player-main")).toEqual([0, 0, width, height]);
     expect((await box(".hw-player-caption"))[3]).toBe(height - 8);
@@ -1100,7 +1103,11 @@ test.each([
 ] as const)(
   "the seek preview stands directly above the time line in a window of %i by %i",
   async (width, height) => {
-    const { box, close } = await playerPage([width, height], { state: "paused", preview: true });
+    const { p, box, close } = await playerPage([width, height], { state: "paused", preview: true });
+    const visible = await p.$eval(".hw-range-tip", (tip) =>
+      tip.checkVisibility({ opacityProperty: true }),
+    );
+    expect(visible).toBe(true);
     const [left = NaN, top, right, bottom] = await box(".hw-range-tip");
     const [, line] = await box(".hw-range");
     expect(bottom).toBe(line);
@@ -1112,12 +1119,36 @@ test.each([
   limit(30_000),
 );
 
+test.each([
+  [667, 330],
+  [844, 330],
+  [1000, 240],
+] as const)(
+  "a seek preview with a long title stays inside a player of %i by %i, on the page and in full screen",
+  async (width, height) => {
+    const { p, box, fillScreen, close } = await playerPage([width, height], {
+      state: "paused",
+      preview: true,
+    });
+    await p.$eval(".hw-range-tip", (tip) => {
+      tip.append(" and how to introduce continuous delivery without changing every team at once");
+    });
+    expect((await box(".hw-range-tip"))[1]).toBeGreaterThanOrEqual(0);
+    await fillScreen();
+    expect((await box(".hw-range-tip"))[1]).toBeGreaterThanOrEqual(0);
+    await close();
+  },
+  limit(30_000),
+);
+
 test(
   "a wide player with its captions off has room for the seek preview at its least height",
   async () => {
     const { p, box, close } = await playerPage([896, 900], { preview: true });
     await p.addStyleTag({ content: ".hw-player { --hw-player-height: 0px }" });
     await p.$eval(".hw-player-caption", (caption) => caption.toggleAttribute("hidden", true));
+    // The scale with the largest words in the preview.
+    await p.$eval("[data-hw-scale]", (el) => el.setAttribute("data-hw-scale", "stage"));
     expect((await box(".hw-range-tip"))[1]).toBeGreaterThanOrEqual(0);
     await close();
   },

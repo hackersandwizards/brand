@@ -450,7 +450,7 @@
     },
     {
       "path": "elements/range.css",
-      "sha256": "848238de0f31650fc60ff55c497f5a5e47eb6545e7970d0ea6119262f8fadd96"
+      "sha256": "b5f12ccfa84fd68748bdadb2cf916f38fdafb44f691b760d7a779052950f541f"
     },
     {
       "path": "elements/error-summary.css",
@@ -626,7 +626,7 @@
     },
     {
       "path": "elements/player.css",
-      "sha256": "d8cc7da2f5b53206bececb4190415f78e64815b284f7a65bcf7b367c1804af1f"
+      "sha256": "3515cba04602b7f968157160dab76775bee91262e0a04898728402c212f53655"
     },
     {
       "path": "elements/command.css",

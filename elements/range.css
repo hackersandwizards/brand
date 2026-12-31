@@ -16,7 +16,8 @@
    gap before the next, and --hw-range-fill sits on the wrapper. The ends stand half a knob in, so
    the knob's middle meets each bound. hw-range-tip, an hw-tooltip inside the wrapper, names the
    place under the pointer, centred on --hw-range-at (a number from 0 to 100) and kept inside the
-   bar; the surface sets it on pointer move and hides it on leave. The keyboard reads the same words
+   bar; the surface sets it on pointer move and hides it on leave. Its words keep to one line, cut
+   with an ellipsis, so its height never depends on them. The keyboard reads the same words
    from the input's aria-valuetext.
 
    Markup: <input type="range" class="hw-range" min="0" max="10" value="4" style="--hw-range-fill: 40%">
@@ -138,6 +139,9 @@
     );
     z-index: 1;
     width: min(12rem, 100%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     translate: -50% 0;
     pointer-events: none;
   }
