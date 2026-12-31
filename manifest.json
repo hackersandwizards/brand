@@ -590,7 +590,7 @@
     },
     {
       "path": "elements/behaviour.ts",
-      "sha256": "8dcd19c5731104254f22d8f2025264942e414d60cdaedd428fe3a194a331f474"
+      "sha256": "c3344c13296c4333d8e12ced8e67b4a13545b592c2935d88b362c6c7f3eec64b"
     },
     {
       "path": "elements/tree.ts",
@@ -626,7 +626,7 @@
     },
     {
       "path": "elements/player.css",
-      "sha256": "54062bf2316f3eac247757ab92346cb775d5b2e517af1aad1cea51fd87641432"
+      "sha256": "d8cc7da2f5b53206bececb4190415f78e64815b284f7a65bcf7b367c1804af1f"
     },
     {
       "path": "elements/command.css",
@@ -634,7 +634,7 @@
     },
     {
       "path": "elements/copy.ts",
-      "sha256": "9432eeaeb1cfc01ab4e2537aea9c4b51bc9da5bcaeadb4b135f74e1c009f3b72"
+      "sha256": "5a36c347a4f7561dcac6cf412eb05d0d1192ca3f266e2ac0d569eb8c5af03d20"
     },
     {
       "path": "elements/dialog.css",
@@ -678,7 +678,7 @@
     },
     {
       "path": "elements/toast.css",
-      "sha256": "bbc93c35f4076deabbf4ec58add69a0ac103745c1f78b8b127352b22dc6a2a28"
+      "sha256": "4eaff79795006d469607143cdac2441af794d47a15fff9a85c46988b013264fc"
     },
     {
       "path": "elements/tooltip.css",

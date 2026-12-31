@@ -1,18 +1,18 @@
 ---
 // The player as a page of its own: one deck filling the window at the dense scale with its regular
 // text, under the bar with the wordmark and the deck's title that its surface draws.
-import { player } from "./player-demo";
+import { player, type PlayerState } from "./player-demo";
 import ElementScript from "./ElementScript.astro";
 import "../tokens/fonts.css";
 
 interface Props {
   night?: boolean;
   open?: ("contents" | "transcript")[];
-  ended?: boolean;
+  state?: PlayerState;
   preview?: boolean;
   sound?: "mute" | "unmute";
 }
-const { night = false, open, ended, preview, sound } = Astro.props;
+const { night = false, open, state, preview, sound } = Astro.props;
 const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
 ---
 
@@ -27,7 +27,7 @@ const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
     <img src={`${logos}wordmark${night ? "-night" : ""}.svg`} alt="hackers&wizards" />
     <p class="title">New motor, old mill</p>
   </div>
-  <Fragment set:html={player({ open, ended, preview, sound })} />
+  <Fragment set:html={player({ open, state, preview, sound })} />
 </div>
 <ElementScript />
 
@@ -73,6 +73,13 @@ const logos = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}logos/`;
     .bar {
       gap: 1rem;
       padding: 0.75rem 1rem;
+    }
+  }
+  /* On a phone held sideways the player takes the whole height. */
+  @media (height < 30rem) {
+    .bar,
+    .hw-strip {
+      display: none;
     }
   }
 </style>

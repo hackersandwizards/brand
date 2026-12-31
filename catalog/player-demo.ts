@@ -4,6 +4,7 @@ const lucide = (paths: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 /** Lucide's paths for the controls, inline as a surface writes them. */
 export const ICONS = {
+  play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.6v14.8a1 1 0 0 0 1.5.86l12.3-7.4a1 1 0 0 0 0-1.72L7.5 3.74A1 1 0 0 0 6 4.6"/></svg>`,
   pause: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg>`,
   back: lucide(
     `<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.2">10</text>`,
@@ -106,8 +107,8 @@ const transcript = (now: number) =>
   `<div class="hw-search"><input class="hw-field" type="search" aria-label="Search the transcript" placeholder="Search the transcript"></div><nav class="hw-nav" data-variant="lines" aria-label="Transcript"><ol>${LINES.map((line, i) => `<li><button type="button"${i === now ? ' aria-current="true"' : ""}>${line}</button></li>`).join("")}</ol></nav>`;
 const playerEnd = `<div class="hw-player-end"><h2>Where is your old mill?</h2><p>Name one step in your delivery process that is still built around people typing the code. That is where a factory starts.</p><div class="hw-player-group"><button type="button" class="hw-button">Watch again</button><button type="button" class="hw-button" data-variant="secondary">Copy link</button></div></div>`;
 
-// What the two states of the sample differ in.
-const PLAYING = {
+// What the states of the sample differ in.
+const playing = {
   at: 67,
   time: "0:47",
   toggle: "Pause",
@@ -116,7 +117,7 @@ const PLAYING = {
   stage: picture,
   line: SPOKEN,
 };
-const ENDED: typeof PLAYING = {
+const ended: typeof playing = {
   at: 100,
   time: "1:10",
   toggle: "Watch again",
@@ -125,29 +126,36 @@ const ENDED: typeof PLAYING = {
   stage: playerEnd,
   line: LINES.length,
 };
+const STATES = {
+  playing,
+  paused: { ...playing, toggle: "Play", icon: ICONS.play },
+  ended,
+};
+export type PlayerState = keyof typeof STATES;
 const SOUND = { mute: "Mute (M)", unmute: "Unmute (M)" };
 type PlayerList = "contents" | "transcript";
 
-/** The player in one state: at 0:47 of 1:10 or ended, with the lists `open` names; `preview` shows
- *  the seek bar's preview as under a pointer, `sound` what its button does. */
+/** The player in one state, playing or paused at 0:47 of 1:10 or ended, with the lists `open` names;
+ *  `preview` shows the seek bar's preview as under a pointer, `sound` what its button does. */
 export const player = ({
-  ended = false,
+  state = "playing",
   open = ["contents"],
   preview = false,
   sound = "mute",
 }: {
-  ended?: boolean;
+  state?: PlayerState;
   open?: PlayerList[];
   preview?: boolean;
   sound?: keyof typeof SOUND;
 } = {}) => {
-  const now = ended ? ENDED : PLAYING;
+  const now = STATES[state];
+  const over = state === "ended";
   const seek = `<div class="hw-range-parts" style="--hw-range-fill: ${now.at}%">${DECK.map(({ from, to }) => `<span class="hw-range-part" style="--hw-range-from: ${from}; --hw-range-to: ${to}"></span>`).join("")}<input type="range" class="hw-range" aria-label="Position" min="0" max="100" value="${now.at}"><span class="hw-tooltip hw-range-tip" style="--hw-range-at: 70"${preview ? "" : " hidden"}><svg viewBox="0 0 1440 810" aria-hidden="true"><use href="#pl-slide"/></svg>0:49 · 1825: laughed at</span></div>`;
-  const transport = `<div class="hw-player-group">${control("back", "Back 10 seconds (J)")}<button type="button" class="hw-icon-button" data-on="picture" aria-label="${now.toggle}" aria-describedby="pl-play">${now.icon}</button>${tip("play", `${now.toggle} (Space)`)}${control("forward", "Forward 10 seconds (L)", ended)}</div>`;
-  const slides = `<div class="hw-carousel-controls" role="group" aria-label="Slides"><div class="hw-carousel-tray">${step("previous", "Left arrow")}<span class="hw-carousel-count">${now.slide} / 6</span>${step("next", "Right arrow", ended)}</div></div>`;
+  const transport = `<div class="hw-player-group">${control("back", "Back 10 seconds (J)")}<button type="button" class="hw-icon-button" data-on="picture" aria-label="${now.toggle}" aria-describedby="pl-play">${now.icon}</button>${tip("play", `${now.toggle} (Space)`)}${control("forward", "Forward 10 seconds (L)", over)}</div>`;
+  const slides = `<div class="hw-carousel-controls" role="group" aria-label="Slides"><div class="hw-carousel-tray">${step("previous", "Left arrow")}<span class="hw-carousel-count">${now.slide} / 6</span>${step("next", "Right arrow", over)}</div></div>`;
   const speed = `<button type="button" class="hw-icon-button" data-variant="quiet" data-text popovertarget="pl-speed" aria-haspopup="menu" aria-expanded="false" aria-label="Speed: 1×">1×</button><div popover id="pl-speed" role="menu" class="hw-menu" aria-label="Speed">${speeds.map((s) => `<button type="button" role="menuitemradio" aria-checked="${s === "1×"}" class="hw-menu-item">${s}</button>`).join("")}</div>`;
   const tools = `<div class="hw-player-group" data-group="tools">${speed}${word("Captions", true, ICONS.captions)}${control(sound, SOUND[sound])}${control("link", "Copy link to this moment (S)")}${control("full", "Full screen (F)")}</div>`;
   const lists = `<div class="hw-player-group" data-group="lists">${word("Contents", open.includes("contents"))}${word("Transcript", open.includes("transcript"))}</div>`;
   const hide = (list: PlayerList) => (open.includes(list) ? "" : " hidden");
-  return `<div class="hw-player" data-sticky role="region" lang="en" aria-label="New motor, old mill"><div class="hw-player-body"><div class="hw-player-main"><div class="hw-player-stage"><div class="hw-player-slide">${now.stage}</div></div><p class="hw-player-caption">${LINES[now.line] ?? ""}</p><div class="hw-player-bar">${seek}<div class="hw-player-controls">${transport}<span class="hw-player-time">${now.time} / 1:10</span>${slides}${tools}${lists}</div></div></div><aside class="hw-player-panel" data-side="start" aria-label="Contents"${hide("contents")}>${contents(ended ? 6 : 4)}</aside><aside class="hw-player-panel" aria-label="Transcript"${hide("transcript")}>${transcript(now.line)}</aside></div></div>`;
+  return `<div class="hw-player" data-sticky${state === "playing" ? " data-playing" : ""} role="region" lang="en" aria-label="New motor, old mill"><div class="hw-player-body"><div class="hw-player-main"><div class="hw-player-stage"><div class="hw-player-slide">${now.stage}</div></div><p class="hw-player-caption">${LINES[now.line] ?? ""}</p><div class="hw-player-bar">${seek}<div class="hw-player-controls">${transport}<span class="hw-player-time">${now.time} / 1:10</span>${slides}${tools}${lists}</div></div></div><aside class="hw-player-panel" data-side="start" aria-label="Contents"${hide("contents")}>${contents(over ? 6 : 4)}</aside><aside class="hw-player-panel" aria-label="Transcript"${hide("transcript")}>${transcript(now.line)}</aside></div></div>`;
 };

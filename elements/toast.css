@@ -10,7 +10,8 @@
    has a bottom navigation, and --hw-toast-offset lifts the stack clear of a bar.
    toast() in elements/behaviour.ts creates both, announces politely (an error interrupts), keeps
    an error until it is closed, closes others after 4 s, and pauses while the pointer or focus is
-   on one. It raises the region inside an open modal, since the rest of the page is inert.
+   on one. It raises the region, its open toasts included, inside an open modal, since the rest of
+   the page is inert, and inside an element that fills the screen, since nothing else is drawn.
 
    Markup: <div class="hw-toasts" role="status" aria-live="polite"><div class="hw-toast" data-tone="success"><span class="hw-toast-text">Gespeichert</span><button class="hw-toast-close" aria-label="Schließen"></button></div></div>
 

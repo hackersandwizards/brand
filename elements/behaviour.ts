@@ -6,7 +6,7 @@
 // document are installed once, per-element state is set up per call.
 import { carousels } from "./carousel.ts";
 import { commandInput, filterCommand, onCommandKey } from "./command.ts";
-import { copyButtons, german, modalOrBody, wireOnce } from "./copy.ts";
+import { copyButtons, german, overlayHome, wireOnce } from "./copy.ts";
 import { reducedMotion } from "./motion-preference.ts";
 import { holdWhileUsed } from "./usage-hold.ts";
 import {
@@ -154,7 +154,7 @@ function initTabs(root: ParentNode) {
   }
 }
 
-// The toast's region: one per page, raised inside an open modal, whose page behind is inert.
+// The toast's region: one per page, where overlayHome puts it.
 function region() {
   let box = document.querySelector<HTMLElement>(".hw-toasts");
   if (!box) {
@@ -163,7 +163,8 @@ function region() {
     box.setAttribute("role", "status");
     box.setAttribute("aria-live", "polite");
   }
-  if (box.parentElement !== modalOrBody()) modalOrBody().append(box);
+  const home = overlayHome();
+  if (box.parentElement !== home) home.append(box);
   return box;
 }
 export type Toast = {
@@ -252,8 +253,10 @@ function installDocument() {
   if (!wireOnce(document, "behaviour")) return;
   const backdrop = dialogBackdrop();
   document.addEventListener("pointerdown", backdrop.press, true);
-  // A toast stays reachable: its region follows the open modal, and leaves it when that closes.
+  // A toast stays reachable: its region, open toasts and all, follows the modal or full screen that
+  // opens and leaves it when that closes.
   document.addEventListener("close", region, true);
+  document.addEventListener("fullscreenchange", region);
   document.addEventListener("toggle", onDialogToggle, true);
   document.addEventListener("toggle", onPopoverToggle, true);
   document.addEventListener("click", (e) => {

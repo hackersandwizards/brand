@@ -111,6 +111,107 @@ test(
   limit(30_000),
 );
 
+type BrandWindow = { HW: typeof import("../../elements/behaviour") };
+
+const LIVE = [".hw-toasts", "[data-hw-copy-status]"];
+const homes = (p: Awaited<ReturnType<typeof page>>) =>
+  p.evaluate(
+    (regions) =>
+      regions.map(
+        (r) =>
+          browserDefined(browserDefined(document.querySelector(r), r).parentElement, `${r} home`)
+            .id,
+      ),
+    LIVE,
+  );
+
+test(
+  "toasts and the copy status move into the element that fills the screen, and back",
+  async () => {
+    const p = await page(
+      `<div id="full"><button id="b">Full</button><button data-hw-copy="x" hidden>Copy</button></div>`,
+    );
+    await p.evaluate(() => {
+      document.body.id = "body";
+      (window as unknown as BrandWindow).HW.toast("Before", { tone: "error" });
+      const full = browserDefined(document.getElementById("full"), "full");
+      document.getElementById("b")?.addEventListener("click", () => void full.requestFullscreen());
+    });
+    await p.click("#b");
+    await p.waitForFunction(() => document.querySelector("#full > .hw-toasts") !== null);
+    expect(await homes(p)).toEqual(["full", "full"]);
+    await p.evaluate(() =>
+      (window as unknown as BrandWindow).HW.toast("Within", { tone: "error" }),
+    );
+    const drawn = await p.$$eval(".hw-toast", (toasts) =>
+      toasts.map((toast) => {
+        const { left, top, width, height } = toast.getBoundingClientRect();
+        return toast.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      }),
+    );
+    expect(drawn).toEqual([true, true]);
+    await p.evaluate(() => document.exitFullscreen());
+    await p.waitForFunction(() => document.querySelector("#body > .hw-toasts") !== null);
+    expect(await homes(p)).toEqual(["body", "body"]);
+    expect(await p.$$eval(".hw-toast", (toasts) => toasts.length)).toBe(2);
+    await p.close();
+  },
+  limit(30_000),
+);
+
+// The element last raised is the one drawn: a modal over a full screen, a full screen from within
+// a modal. A page that fills the screen whole keeps its body.
+const FULL = `<div id="full"><button id="b">Full</button></div><dialog id="d"><div id="inner"><button id="i">Full</button></div></dialog>`;
+/** Fills the screen with `target` on a press of `button`, as a page may only after one. */
+async function fillScreen(p: Awaited<ReturnType<typeof page>>, button: string, target: string) {
+  await p.$eval(target, (el) => {
+    document.addEventListener("click", () => void el.requestFullscreen());
+  });
+  await p.click(button);
+  await p.waitForFunction(() => document.fullscreenElement !== null);
+}
+const toastHome = (p: Awaited<ReturnType<typeof page>>) =>
+  p.evaluate(() => {
+    const { HW } = window as unknown as BrandWindow;
+    const home = browserDefined(HW.toast("In").parentElement, "toast region").parentElement;
+    return browserDefined(home, "the region's parent").localName;
+  });
+
+test(
+  "a toast stands in a modal opened over a full screen",
+  async () => {
+    const p = await page(FULL);
+    await fillScreen(p, "#b", "#full");
+    await p.$eval("#d", (dialog) => (dialog as HTMLDialogElement).showModal());
+    expect(await toastHome(p)).toBe("dialog");
+    await p.close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a toast stands in the part of an open modal that fills the screen",
+  async () => {
+    const p = await page(FULL);
+    await p.$eval("#d", (dialog) => (dialog as HTMLDialogElement).showModal());
+    await fillScreen(p, "#i", "#inner");
+    expect(await toastHome(p)).toBe("div");
+    await p.close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a toast stays in the body of a page that fills the screen whole",
+  async () => {
+    const p = await page(FULL);
+    await fillScreen(p, "#b", "html");
+    expect(await toastHome(p)).toBe("body");
+    await p.close();
+  },
+  limit(30_000),
+);
+
 test(
   "opening a folder keeps the selected document selected",
   async () => {
@@ -283,8 +384,6 @@ test(
   },
   limit(30_000),
 );
-
-type BrandWindow = { HW: typeof import("../../elements/behaviour") };
 
 test(
   "an error toast uses the live region and displays literal text",

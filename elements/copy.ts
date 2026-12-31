@@ -18,8 +18,14 @@ const latest = new WeakMap<HTMLElement, number>();
 const shown = new Set<HTMLElement>();
 let presses = 0;
 
-/** Where a page's overlay content goes: the open modal, whose page behind is inert, or the body. */
-export const modalOrBody = () => document.querySelector("dialog:modal") ?? document.body;
+/** Where a page's overlay content goes: the open modal, whose page behind is inert, the element that
+ *  fills the screen, since nothing outside it is drawn, or the body. */
+export function overlayHome() {
+  const modal = document.querySelector("dialog:modal");
+  const full = document.fullscreenElement;
+  if (modal && !modal.contains(full)) return modal;
+  return full && full !== document.documentElement ? full : document.body;
+}
 export const german = () => (document.documentElement.lang || "de").startsWith("de");
 
 function containsCopyText(content: string | null, text: string) {
@@ -45,9 +51,9 @@ function onPage(text: string) {
   return false;
 }
 
-// A live region is only announced if it exists before its first message, so it moves into a
-// modal as the modal opens, not as a copy inside it is announced. The region is kept, so the page
-// is searched for it only once it has left the document.
+// A live region is only announced if it exists before its first message, so it moves as a modal or
+// full screen opens, not as a copy in there is announced. The region is kept, so the page is searched
+// for it only once it has left the document.
 let status: HTMLElement | null = null;
 let following = false;
 function copyStatus() {
@@ -61,13 +67,14 @@ function copyStatus() {
       status.setAttribute("data-hw-copy-status", "");
     }
   }
-  const home = modalOrBody();
+  const home = overlayHome();
   if (status.parentElement !== home) home.append(status);
   if (!following) {
     following = true;
     const follow = (e: Event) => e.target instanceof HTMLDialogElement && copyStatus();
     document.addEventListener("toggle", follow, true);
     document.addEventListener("close", follow, true);
+    document.addEventListener("fullscreenchange", copyStatus);
   }
   return status;
 }
@@ -80,7 +87,7 @@ function legacyCopy(text: string) {
   // 16 px keeps a phone's Safari from zooming in on the focused field.
   field.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
   const back = document.activeElement as HTMLElement | null;
-  modalOrBody().append(field);
+  overlayHome().append(field);
   field.select();
   // A phone's Safari selects nothing in a read-only field without a range.
   field.setSelectionRange(0, text.length);

@@ -598,11 +598,11 @@ test(
 test(
   "a short player keeps every button of its end card and controls reachable",
   async () => {
-    const hidden = async (height: number, ended: boolean) => {
+    const hidden = async (height: number, state: "playing" | "ended") => {
       const p = await browser.newPage();
       await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
       await p.setViewport({ width: 1000, height: 900 });
-      const html = player({ ended, open: ["transcript"] }).replace(
+      const html = player({ state, open: ["transcript"] }).replace(
         'class="hw-player"',
         `class="hw-player" style="--hw-player-height: ${height}px; width: 896px"`,
       );
@@ -629,8 +629,8 @@ test(
       await p.close();
       return out;
     };
-    expect(await hidden(400, true)).toEqual([]);
-    expect(await hidden(320, false)).toEqual([]);
+    expect(await hidden(400, "ended")).toEqual([]);
+    expect(await hidden(320, "playing")).toEqual([]);
   },
   limit(30_000),
 );
@@ -855,7 +855,7 @@ test(
   limit(30_000),
 );
 
-test.each([240, 900])(
+test.each([480, 900])(
   "a wide player fills a full screen %i px high, whatever its height on the page, and scrolls a low one",
   async (screen) => {
     const context = await browser.createBrowserContext();
@@ -894,6 +894,232 @@ test.each([240, 900])(
     const least = await p.$eval(".hw-player-body", (body) => getComputedStyle(body).minHeight);
     expect(least).toBe(`${last.screen}px`);
     await context.close();
+  },
+  limit(30_000),
+);
+
+/** The player as a page of its own on a phone or with a mouse, its box's corners in whole pixels. */
+async function playerPage(
+  [width, height]: readonly [number, number],
+  sample: Parameters<typeof player>[0],
+  { touch = true, column = "100%" } = {},
+) {
+  const context = await browser.createBrowserContext();
+  const p = await context.newPage();
+  await p.evaluateOnNewDocument(`globalThis.browserDefined = ${defined.toString()}`);
+  await p.setViewport({ width, height, hasTouch: touch, isMobile: touch });
+  const page = file(
+    `player-page-${width}-${height}.html`,
+    only(
+      `<meta name="viewport" content="width=device-width"><style>body { margin: 0 }</style><div data-hw-scale="dense" data-hw-type="regular" style="width: ${column}">${player(sample)}</div>`,
+    ),
+  );
+  await open(p, pathToFileURL(page).href);
+  const box = (part: string) =>
+    p.$eval(part, (el) => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return [left, top, right, bottom].map(Math.round);
+    });
+  /** What a tap on the middle of `part` meets. */
+  const under = (part: string) =>
+    p.$eval(part, (el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const met = document.elementFromPoint(left + width / 2, top + height / 2);
+      return browserDefined(met, "element under the tap").closest("button, .hw-player-slide")
+        ?.className;
+    });
+  return { p, box, under, close: () => context.close() };
+}
+const CAPTIONS = '[data-group="tools"] > [aria-pressed]';
+
+test.each([
+  [[844, 390], [75, 0, 769, 390], 297],
+  [[844, 330], [129, 0, 715, 330], 237],
+  [[667, 330], [40, 0, 627, 330], 193],
+  [[932, 430], [84, 0, 848, 430], 337],
+] as const)(
+  "in a low window of %j the slide takes the height, caption and controls over it while paused",
+  async (window, slide, controls) => {
+    const [width, height] = window;
+    const paused = await playerPage(window, { state: "paused" });
+    expect(await paused.box(".hw-player-slide")).toEqual(slide);
+    expect(await paused.box(".hw-player-bar")).toEqual([0, controls, width, height]);
+    expect((await paused.box(".hw-player-caption"))[3]).toBe(controls - 8);
+    expect((await paused.box(".hw-player-panel"))[1]).toBe(height);
+    expect(await paused.under(CAPTIONS)).toBe("hw-icon-button");
+    await paused.close();
+  },
+  limit(30_000),
+);
+
+test.each([
+  [
+    [844, 390],
+    [75, 0, 769, 390],
+  ],
+  [
+    [844, 330],
+    [129, 0, 715, 330],
+  ],
+  [
+    [667, 330],
+    [40, 0, 627, 330],
+  ],
+  [
+    [932, 430],
+    [84, 0, 848, 430],
+  ],
+] as const)(
+  "in a low window of %j the slide keeps its place while it plays, the caption at its lower edge",
+  async (window, slide) => {
+    const [, height] = window;
+    const playing = await playerPage(window, { state: "playing" });
+    expect(await playing.box(".hw-player-slide")).toEqual(slide);
+    expect((await playing.box(".hw-player-caption"))[3]).toBe(height - 8);
+    expect(await playing.under(".hw-player-caption")).toBe("hw-player-slide");
+    await playing.close();
+  },
+  limit(30_000),
+);
+
+const barOpacity = (p: Awaited<ReturnType<typeof playerPage>>["p"]) =>
+  p.$eval(".hw-player-bar", (bar) => getComputedStyle(bar).opacity);
+
+test(
+  "in a low window the controls hide while it plays, from sight and from a tap",
+  async () => {
+    const { p, under, close } = await playerPage([844, 390], { state: "playing" });
+    expect(await barOpacity(p)).toBe("0");
+    expect(await under(CAPTIONS)).toBe("hw-player-slide");
+    await p.tap(".hw-player-slide");
+    expect(await barOpacity(p)).toBe("0");
+    await close();
+  },
+  limit(30_000),
+);
+
+test(
+  "in a low window a key that reaches the hidden controls shows them",
+  async () => {
+    const { p, under, close } = await playerPage([844, 390], { state: "playing" });
+    await p.keyboard.press("Tab");
+    expect(await p.evaluate(() => document.activeElement?.className)).toBe("hw-range");
+    expect(await barOpacity(p)).toBe("1");
+    expect(await under(CAPTIONS)).toBe("hw-icon-button");
+    await close();
+  },
+  limit(30_000),
+);
+
+test(
+  "in a low window a mouse over the playing player shows the controls",
+  async () => {
+    const { p, under, close } = await playerPage(
+      [844, 390],
+      { state: "playing" },
+      { touch: false },
+    );
+    expect(await barOpacity(p)).toBe("0");
+    await p.mouse.move(400, 100);
+    expect(await barOpacity(p)).toBe("1");
+    expect(await under(CAPTIONS)).toBe("hw-icon-button");
+    await close();
+  },
+  limit(30_000),
+);
+
+test.each([
+  [844, 390],
+  [844, 330],
+  [667, 330],
+] as const)(
+  "in a low window of %i by %i the end card and the controls stand whole, one above the other",
+  async (width, height) => {
+    const { p, close } = await playerPage([width, height], { state: "ended" });
+    const hidden = await p.$$eval(
+      ".hw-player-end > *, .hw-player-end button, .hw-player-controls button:not([role])",
+      (parts) =>
+        parts
+          .filter((part) => {
+            const { left, top, width, bottom } = part.getBoundingClientRect();
+            const seen = [top + 1, bottom - 1].map((y) =>
+              part.contains(document.elementFromPoint(left + width / 2, y)),
+            );
+            return seen.includes(false);
+          })
+          .map((part) => part.outerHTML),
+    );
+    expect(hidden).toEqual([]);
+    await close();
+  },
+  limit(30_000),
+);
+
+test.each([
+  ["480px", [0, 0, 480, 270], 270],
+  ["620px", [0, 0, 620, 349], 171],
+] as const)(
+  "a player in an article's column of %s stays in it in a low window",
+  async (column, slide, caption) => {
+    const { box, close } = await playerPage([844, 390], { state: "paused" }, { column });
+    expect(await box(".hw-player-slide")).toEqual(slide);
+    expect((await box(".hw-player-caption"))[1]).toBe(caption);
+    await close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a player that fills a low screen keeps the slide, the caption and the hidden controls",
+  async () => {
+    const { p, box, under, close } = await playerPage([667, 390], { state: "playing" });
+    await p.evaluate(() => {
+      document.addEventListener("click", () => {
+        void document.querySelector(".hw-player")?.requestFullscreen();
+      });
+    });
+    await p.tap(".hw-player-slide");
+    await p.waitForFunction(() => document.fullscreenElement !== null);
+    const [width, height] = await p.evaluate(() => [innerWidth, innerHeight] as const);
+    expect(await box(".hw-player-main")).toEqual([0, 0, width, height]);
+    expect((await box(".hw-player-caption"))[3]).toBe(height - 8);
+    expect(await under(CAPTIONS)).not.toBe("hw-icon-button");
+    await close();
+  },
+  limit(30_000),
+);
+
+// The preview covers the caption while a pointer or a key seeks, and stands inside the player.
+test.each([
+  [1440, 900],
+  [390, 844],
+  [320, 640],
+  [844, 330],
+  [667, 330],
+  [576, 324],
+] as const)(
+  "the seek preview stands directly above the time line in a window of %i by %i",
+  async (width, height) => {
+    const { box, close } = await playerPage([width, height], { state: "paused", preview: true });
+    const [left = NaN, top, right, bottom] = await box(".hw-range-tip");
+    const [, line] = await box(".hw-range");
+    expect(bottom).toBe(line);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(width);
+    await close();
+  },
+  limit(30_000),
+);
+
+test(
+  "a wide player with its captions off has room for the seek preview at its least height",
+  async () => {
+    const { p, box, close } = await playerPage([896, 900], { preview: true });
+    await p.addStyleTag({ content: ".hw-player { --hw-player-height: 0px }" });
+    await p.$eval(".hw-player-caption", (caption) => caption.toggleAttribute("hidden", true));
+    expect((await box(".hw-range-tip"))[1]).toBeGreaterThanOrEqual(0);
+    await close();
   },
   limit(30_000),
 );
